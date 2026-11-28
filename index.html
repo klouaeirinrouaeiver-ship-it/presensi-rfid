@@ -39,7 +39,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
-:root{--em:#10B981;--em-deep:#0B5D44;--gd:#C5A059;--gd-soft:#E8D4A2;--bg:#EEF3F0;--ink:#0A2119;--mut:#526B60;--ln:rgba(11,93,68,.16);--ok:#066B4B;--er:#B42336;--card:#FFFFFF;--card2:#fff;--hd:rgba(238,243,240,.86);--camp:.09;--shadow:0 2px 6px rgba(6,44,32,.10)}
+:root{--ease:cubic-bezier(.22,1,.36,1);--em:#10B981;--em-deep:#0B5D44;--gd:#C5A059;--gd-soft:#E8D4A2;--bg:#EEF3F0;--ink:#0A2119;--mut:#526B60;--ln:rgba(11,93,68,.16);--ok:#066B4B;--er:#B42336;--card:#FFFFFF;--card2:#fff;--hd:rgba(238,243,240,.86);--camp:.09;--shadow:0 2px 6px rgba(6,44,32,.10)}
 [data-theme=dark]{--bg:#050C0A;--ink:#E6F2EC;--mut:#8FB0A2;--ln:rgba(16,185,129,.22);--ok:#34D399;--er:#F0707F;--card:#0B1F18;--card2:#0B1F18;--hd:rgba(5,12,10,.86);--camp:.14;--shadow:0 2px 8px rgba(0,0,0,.45)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -86,7 +86,7 @@ h1,h2,h3{margin:0 0 8px}h3{font-size:15px}
 .pw{position:relative}.pw input{padding-right:40px}.pw button{position:absolute;right:8px;top:9px;border:0;background:none;cursor:pointer;color:var(--mut);padding:4px;display:grid;place-items:center}
 dialog{border:1px solid rgba(197,160,89,.6);border-radius:20px;padding:20px;width:min(530px,94vw);background:var(--card2);color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.4)}
 dialog::backdrop{background:rgba(3,25,18,.6);backdrop-filter:blur(4px)}
-#ts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#063B2B;border-left:4px solid var(--gd);color:#fff;padding:10px 16px;border-radius:12px;z-index:99;display:none;max-width:92vw;box-shadow:0 10px 25px rgba(0,0,0,.3)}
+#ts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#063B2B;border-left:4px solid var(--gd);color:#fff;padding:10px 16px;border-radius:12px;z-index:99;max-width:92vw;box-shadow:0 10px 25px rgba(0,0,0,.3)}
 
 /* ===== HEADER & MENU HAMBURGER / LIPAT DESKTOP ===== */
 .hd{position:sticky;top:0;z-index:40;background:var(--hd);backdrop-filter:blur(16px);border-bottom:1px solid rgba(197,160,89,.45);display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;flex-wrap:nowrap}
@@ -101,7 +101,7 @@ dialog::backdrop{background:rgba(3,25,18,.6);backdrop-filter:blur(4px)}
 .brand h3{margin:0;font-size:14.5px;color:var(--em-deep);line-height:1.2;white-space:nowrap}[data-theme=dark] .brand h3{color:var(--em)}
 .brand small{color:var(--mut);font-size:11px;font-weight:600}
 .nav{display:flex;gap:4px;flex:1;overflow-x:auto;padding:2px;scrollbar-width:none;transition:opacity .2s ease}.nav::-webkit-scrollbar{display:none}
-.nav.desk-hidden{display:none}
+/* .nav.desk-hidden: lipat halus (max-width/opacity/transform) diatur di blok MOTION SYSTEM */
 .nav button{border:0;background:none;color:var(--ink);padding:8px 11px;border-radius:10px;font-weight:700;cursor:pointer;white-space:nowrap;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;transition:.15s}
 .nav button:hover{background:rgba(16,185,129,.12)}
 .nav button.on{background:linear-gradient(135deg,var(--em),var(--em-deep));color:#fff;box-shadow:0 4px 12px rgba(11,93,68,.3)}
@@ -451,6 +451,83 @@ body.kiosk .prodi-trig{pointer-events:none}body.kiosk .prodi-trig .chev{display:
 @media(max-width:700px){table.rt.rt-abs tr{display:flex;flex-direction:column}table.rt.rt-abs td.ttl{order:-1}.rk{margin-left:0}}
 /* Layar sempit: lencana peran disembunyikan di pill header (tetap tampil di drawer) agar judul & tombol Prodi muat */
 @media(max-width:520px){.hd .pill .rb{display:none}}
+
+/* =====================================================================
+   MOTION SYSTEM — mikro-animasi ringan, hemat GPU
+   Hanya transform + opacity (kecuali transisi warna kecil), kurva --ease.
+   ===================================================================== */
+@keyframes viewEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes itemIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes drawerItem{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes dlgOut{from{opacity:1;transform:scale(1) translateY(0)}to{opacity:0;transform:scale(.97) translateY(6px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes slideFade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shakeX{0%,100%{transform:translateX(0)}18%{transform:translateX(-5px)}36%{transform:translateX(4px)}54%{transform:translateX(-3px)}72%{transform:translateX(2px)}}
+@keyframes pickPop{0%{transform:scale(.94)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes pickSheen{0%{opacity:.4}100%{opacity:0}}
+
+/* 1. Transisi halaman + stagger kartu (kelas .view-enter dipasang JS hanya saat pindah halaman, bukan soft-refresh) */
+#main.view-enter{animation:viewEnter 240ms var(--ease) backwards}
+#main.view-enter .grid .mk:nth-child(-n+6),#main.view-enter .kpi .card:nth-child(-n+6){animation:itemIn 300ms var(--ease) backwards}
+#main.view-enter .grid .mk:nth-child(1),#main.view-enter .kpi .card:nth-child(1){animation-delay:40ms}
+#main.view-enter .grid .mk:nth-child(2),#main.view-enter .kpi .card:nth-child(2){animation-delay:75ms}
+#main.view-enter .grid .mk:nth-child(3),#main.view-enter .kpi .card:nth-child(3){animation-delay:110ms}
+#main.view-enter .grid .mk:nth-child(4),#main.view-enter .kpi .card:nth-child(4){animation-delay:145ms}
+#main.view-enter .grid .mk:nth-child(5),#main.view-enter .kpi .card:nth-child(5){animation-delay:180ms}
+#main.view-enter .grid .mk:nth-child(6),#main.view-enter .kpi .card:nth-child(6){animation-delay:215ms}
+.gate-body{animation:viewEnter 240ms var(--ease) backwards}
+
+/* 2a. Drawer mobile: item masuk bertahap + ikon hamburger berputar */
+.mob-drawer.open .mob-dnav button{animation:drawerItem 300ms var(--ease) backwards}
+.mob-drawer.open .mob-dnav button:nth-child(1){animation-delay:70ms}
+.mob-drawer.open .mob-dnav button:nth-child(2){animation-delay:105ms}
+.mob-drawer.open .mob-dnav button:nth-child(3){animation-delay:140ms}
+.mob-drawer.open .mob-dnav button:nth-child(4){animation-delay:175ms}
+.mob-drawer.open .mob-dnav button:nth-child(5){animation-delay:210ms}
+.mob-drawer.open .mob-dnav button:nth-child(6){animation-delay:245ms}
+.mob-drawer.open .mob-dnav button:nth-child(7){animation-delay:280ms}
+.mob-drawer.open .mob-dnav button:nth-child(n+8){animation-delay:300ms}
+#menubtn .ico{transition:transform 320ms var(--ease)}
+#menubtn[aria-expanded=true] .ico{transform:rotate(180deg)}
+
+/* 2b. Menu desktop: lipat horizontal halus (pengganti display:none) */
+.nav{max-width:var(--navw,1400px);transform:translateX(0);transition:max-width 320ms var(--ease),opacity 220ms var(--ease),transform 320ms var(--ease),margin-left 320ms var(--ease),padding 320ms var(--ease),visibility 0s linear 0s}
+.nav.desk-hidden{max-width:0;opacity:0;transform:translateX(-8px);margin-left:-10px;padding-left:0;padding-right:0;visibility:hidden;pointer-events:none;transition-delay:0s,0s,0s,0s,0s,320ms}
+
+/* 3. Umpan balik taktil */
+.btn,.ib,.pbtn,.pills button,.tabs button,.nav button,.mob-dnav button,.prodi-trig,.pw button{-webkit-tap-highlight-color:transparent}
+.btn,.ib,.pbtn,.pills button,.tabs button,.nav button,.mob-dnav button{transition:transform 160ms var(--ease),background-color 160ms var(--ease),color 160ms var(--ease),border-color 160ms var(--ease),box-shadow 160ms var(--ease),opacity 160ms var(--ease),filter 160ms var(--ease)}
+.btn:active:not(:disabled),.ib:active,.pbtn:active,.pills button:active,.tabs button:active,.nav button:active,.mob-dnav button:active,.prodi-trig:active{transform:scale(.96)}
+.pbtn{position:relative}
+.pick{animation:pickPop 360ms var(--ease)}
+.pbtn.pick::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--gd-soft);pointer-events:none;animation:pickSheen 360ms var(--ease) forwards}
+.mk-link{transition:transform 180ms var(--ease),border-color 180ms var(--ease),box-shadow 180ms var(--ease)}
+.mk-link:active{transform:scale(.985)}
+.tap,.ck{transition:transform 180ms var(--ease)}
+@media (hover:hover){.tap:hover,.ck:hover{transform:translateY(-3px)}}
+.tap:active,.ck:active{transform:scale(.985)}
+
+/* 4. Dialog & toast */
+dialog[open]{animation:dlgIn 220ms var(--ease) backwards}
+dialog[open]::backdrop{animation:fadeIn 220ms var(--ease) backwards}
+dialog.closing{animation:dlgOut 160ms var(--ease) both}
+dialog.closing::backdrop{animation:fadeOut 160ms var(--ease) both}
+#ts{transform:translate(-50%,16px);opacity:0;visibility:hidden;pointer-events:none;transition:transform 240ms var(--ease),opacity 240ms var(--ease),visibility 0s linear 240ms}
+#ts.show{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+
+/* 5. Form & hasil sinkronisasi */
+.ferr,.anim-in{animation:slideFade 180ms var(--ease) backwards}
+.inp-err,.shake{animation:shakeX 320ms var(--ease)}
+.info.show{animation:slideFade 180ms var(--ease) backwards}
+#main:not(.view-enter) .info.show{animation:none}
+
+/* 6. Aksesibilitas gerak: matikan / persingkat semua animasi & transisi */
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+ .spin{animation-duration:.8s!important;animation-iteration-count:infinite!important}
+}
 </style>
 </head>
 <body>
@@ -572,7 +649,8 @@ const today=()=>_witaDateFmt.format(new Date());
 const mn=t=>{if(!t)return 0;const a=t.split(':');return +a[0]*60+ +a[1]};
 const hm=t=>(t||'').slice(0,5);
 const hms=t=>(t||'').slice(0,8);
-const toast=m=>{const t=$('#ts');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',5000)};
+const toast=m=>{const t=$('#ts');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),5000)};
+const RM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const FINE=!!(window.matchMedia&&matchMedia('(pointer: fine)').matches);
 function bindTilt(root){
  if(!FINE||!root)return;
@@ -586,7 +664,9 @@ function bindTilt(root){
   el.addEventListener('pointerleave',()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')});
  });
 }
-const dlg=h=>{$('#dg').innerHTML=h;bindTilt($('#dg'));if(!$('#dg').open)$('#dg').showModal()},cls=()=>$('#dg').close();
+const dlg=h=>{const d=$('#dg');clearTimeout(cls.t);d.classList.remove('closing');d.innerHTML=h;bindTilt(d);if(!d.open)d.showModal()},
+cls=()=>{const d=$('#dg');if(!d||!d.open)return;if(RM()){d.close();return}if(d.classList.contains('closing'))return;d.classList.add('closing');clearTimeout(cls.t);cls.t=setTimeout(()=>{d.classList.remove('closing');if(d.open)d.close()},170)};
+$('#dg').addEventListener('cancel',e=>{e.preventDefault();cls()});
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 const shortName=n=>String(n||'').trim().split(/\s+/).slice(0,2).join(' ');
 const PL={mahasiswa:'Mahasiswa',dosen:'Dosen',admin:'Admin'};
@@ -679,11 +759,11 @@ async function google(){
 }
 async function admLogin(){
  const email=$('#em').value.trim().toLowerCase(),password=$('#pw').value,er=$('#lerr'),btn=$('#lbtn');
- if(!email||!password){er.textContent='Isi email dan kata sandi.';er.classList.add('show');return}
+ if(!email||!password){er.textContent='Isi email dan kata sandi.';showInfo(er);return}
  btn.disabled=true;btn.textContent='Memeriksa…';
  try{sessionStorage.setItem('lm','admin')}catch(e){}
  const {error}=await sb.auth.signInWithPassword({email,password});
- if(error){btn.disabled=false;btn.innerHTML=`${ico('lock',15)} Masuk Administrator`;er.textContent=/Invalid login/i.test(error.message)?'Email atau kata sandi salah.':error.message;er.classList.add('show');return}
+ if(error){btn.disabled=false;btn.innerHTML=`${ico('lock',15)} Masuk Administrator`;er.textContent=/Invalid login/i.test(error.message)?'Email atau kata sandi salah.':error.message;showInfo(er);return}
  cls();boot(true);
 }
 async function keluar(){
@@ -862,8 +942,18 @@ function shell(){
  <main class="wrap" id="main"></main>`;
  bindTilt($('#app'));
  draw();
+ requestAnimationFrame(syncNavW);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncNavW);
 }
-function setProdi(p){activeProdi=p;sel='';shell()}
+let enterPending=false;
+function setEnter(el,on){
+ clearTimeout(setEnter.t);
+ el.classList.remove('view-enter');
+ if(!on)return;
+ void el.offsetWidth;
+ el.classList.add('view-enter');
+ setEnter.t=setTimeout(()=>el.classList.remove('view-enter'),720);
+}
+function setProdi(p){activeProdi=p;sel='';enterPending=true;shell()}
 let prodiOpen=true;try{prodiOpen=localStorage.getItem('prodibar')!=='0'}catch(e){}
 function toggleProdibar(){
  prodiOpen=!prodiOpen;
@@ -872,14 +962,15 @@ function toggleProdibar(){
  if(pb){pb.classList.toggle('closed',!prodiOpen);const c=pb.querySelector('.prodibar-clip');if(c)c.inert=!prodiOpen}
  document.querySelectorAll('.prodi-trig').forEach(b=>b.setAttribute('aria-expanded',String(prodiOpen)));
 }
-function openMk(id){sel=String(id);riwDate='';riwF='all';pg='riw';pfRes=null;stopTgPollIfLeft();shell();window.scrollTo(0,0)}
-function riwBack(){sel='';riwDate='';riwF='all';draw();window.scrollTo(0,0)}
-function go(p){pg=p;sel='';if(p!=='portal')pfRes=null;stopTgPollIfLeft();shell();window.scrollTo(0,0)}
+function openMk(id){sel=String(id);riwDate='';riwF='all';pg='riw';pfRes=null;stopTgPollIfLeft();enterPending=true;shell();window.scrollTo(0,0)}
+function riwBack(){sel='';riwDate='';riwF='all';enterPending=true;draw();window.scrollTo(0,0)}
+function go(p){pg=p;sel='';if(p!=='portal')pfRes=null;stopTgPollIfLeft();enterPending=true;shell();window.scrollTo(0,0)}
 function toggleTema(){const t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('tema',t)}catch(e){}}
 function draw(soft){
  const mainEl=$('#main');if(!mainEl)return;
  const ae=document.activeElement;
  if(soft&&ae&&mainEl.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;
+ setEnter(mainEl,enterPending&&!soft&&!TOUR.on&&!RM());enterPending=false;
  const f=V[role()+'_'+pg]||V[pg];
  mainEl.innerHTML=f?f():'<div class="card">Halaman belum tersedia.</div>';
  if(pg==='portal'&&role()==='mahasiswa')statLoad();
@@ -1263,7 +1354,7 @@ function friendlyErr(e){
 }
 function setErr(id,msg){
  const el=document.getElementById(id);if(!el)return;
- el.classList.add('inp-err');el.setAttribute('aria-invalid','true');
+ el.classList.remove('inp-err');void el.offsetWidth;el.classList.add('inp-err');el.setAttribute('aria-invalid','true');
  let n=document.getElementById('e_'+id);
  if(!n){n=document.createElement('div');n.className='ferr';n.id='e_'+id;n.setAttribute('role','alert');el.insertAdjacentElement('afterend',n)}
  n.textContent=msg;
@@ -1305,7 +1396,7 @@ function buildPfRes(){
  if(!kartu)return{kind:'warn',title:'Tersimpan — status masih FALSE',detail:'Data manual Anda sudah aman di sistem, tetapi kartu RFID Anda belum didaftarkan, jadi belum ada data yang dapat dicocokkan.',steps:['Temui admin dan minta kartu Anda di-scan lewat Mode Auto.',cek,'Setelah itu buka halaman ini lagi; status berubah menjadi TRUE otomatis.']};
  return{kind:'warn',title:'Tersimpan — kartu sudah ada, tetapi data belum cocok (FALSE)',detail:me.catatan_sinkronisasi?String(me.catatan_sinkronisasi):'Kartu Anda sudah terdaftar, namun sebagian data manual berbeda dari data Mode Auto.',steps:[cek,'Jika ada yang berbeda, perbaiki di form ini atau minta admin mengoreksinya lewat menu Anggota → Atur Status Akademik.']};
 }
-function showPfRes(){const el=$('#pf_result');if(el){el.innerHTML=renderPfRes();el.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+function showPfRes(){const el=$('#pf_result');if(el){el.innerHTML=renderPfRes();replayAnim(el.firstElementChild,'anim-in');el.scrollIntoView({behavior:'smooth',block:'nearest'})}}
 
 async function simpanProfilMandiri(btn){
  if(simpanProfilMandiri.busy)return;
@@ -1995,6 +2086,30 @@ setInterval(tick,1000);
 setInterval(async()=>{if(document.visibilityState!=='visible'||!me)return;await load();await afterLoad();draw(true)},30000);
 setInterval(()=>{if(pg==='dash')draw(true)},60000);
 setInterval(()=>{fresh.clear()},20000);
+
+/* ===== MOTION: HELPER ANIMASI RINGAN (tanpa menyentuh logika data) ===== */
+function replayAnim(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function showInfo(el){if(!el)return;const was=el.classList.contains('show');el.classList.add('show');if(was)replayAnim(el,'shake')}
+function syncNavW(){
+ const n=document.getElementById('desknav');if(!n)return;
+ let w=6+Math.max(0,n.children.length-1)*4;
+ for(const c of n.children)w+=c.offsetWidth;
+ if(w>10)n.style.setProperty('--navw',Math.ceil(w)+'px');
+}
+(function(){
+ const SEL='.pbtn,.tabs button,.pills button,.nav button';
+ /* capture: catat posisi tombol sebelum onclick merender ulang DOM, lalu beri "pop" pada tombol aktif yang baru */
+ document.addEventListener('click',e=>{
+  const t=e.target;if(!t||!t.closest)return;
+  const b=t.closest(SEL);if(!b)return;
+  const idx=Array.prototype.indexOf.call(document.querySelectorAll(SEL),b);if(idx<0)return;
+  requestAnimationFrame(()=>{
+   const el=document.querySelectorAll(SEL)[idx];
+   if(!el||!el.classList.contains('on'))return;
+   replayAnim(el,'pick');clearTimeout(el._pk);el._pk=setTimeout(()=>el.classList.remove('pick'),600);
+  });
+ },true);
+})();
 
 sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&!me)boot().catch(bootFail)});
 boot().catch(bootFail);
