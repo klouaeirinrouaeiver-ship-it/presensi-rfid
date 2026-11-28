@@ -528,6 +528,14 @@ dialog.closing::backdrop{animation:fadeOut 160ms var(--ease) both}
  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
  .spin{animation-duration:.8s!important;animation-iteration-count:infinite!important}
 }
+
+
+/* ===== HEADER: logo + judul di kiri; tombol menu & deretan menu satu grup berdampingan ===== */
+.navgrp{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+@media(max-width:920px){
+ .navgrp{display:contents}
+ .hd #menubtn{order:-1}
+}
 </style>
 </head>
 <body>
@@ -929,8 +937,7 @@ function shell(){
   return `<button type="button" class="pbtn ${activeProdi===p.name?'on':''}" onclick="setProdi('${p.name}')"><span class="code">${p.code}</span><span>${p.name}</span><small style="opacity:.75">(${cnt})</small></button>`;
  }).join('')+(me&&me.peran==='admin'?`<button type="button" class="pbtn ${activeProdi==='ALL'?'on':''}" onclick="setProdi('ALL')"><span>Semua Prodi</span><small style="opacity:.75">(${S.mk.length})</small></button>`:'');
  $('#app').innerHTML=`<header class="hd">
- <button type="button" class="ib ${deskMenuOpen?'on':''}" id="menubtn" aria-label="Buka atau tutup menu navigasi" aria-expanded="${window.innerWidth<=920?mobMenuOpen:deskMenuOpen}" title="${deskMenuOpen?'Tutup Menu Navigasi':'Buka Menu Navigasi'}" onclick="toggleMenuBtn()">${ico('menu',18)}</button>
- <div class="logo3d"><img src="./logo-polnes.png" alt="Logo Polnes"></div><div class="brand"><h3>Presensi RFID Polnes</h3><button type="button" class="prodi-trig" aria-expanded="${prodiOpen}" aria-controls="prodibar" title="Buka / tutup bilah Program Studi" onclick="toggleProdibar()">${ico('building',12)}<span class="pt-txt">${esc(subProdi)}</span><span class="chev" aria-hidden="true">▾</span></button></div><nav class="nav ${deskMenuOpen?'':'desk-hidden'}" id="desknav">${nav}</nav><div class="hd-r"><button class="ib" title="Terang / Gelap" aria-label="Terang / Gelap" onclick="toggleTema()">${ico('theme',16)}</button>${usr}</div></header>
+ <div class="logo3d"><img src="./logo-polnes.png" alt="Logo Polnes"></div><div class="brand"><h3>Presensi RFID Polnes</h3><button type="button" class="prodi-trig" aria-expanded="${prodiOpen}" aria-controls="prodibar" title="Buka / tutup bilah Program Studi" onclick="toggleProdibar()">${ico('building',12)}<span class="pt-txt">${esc(subProdi)}</span><span class="chev" aria-hidden="true">▾</span></button></div><div class="navgrp"><button type="button" class="ib ${deskMenuOpen?'on':''}" id="menubtn" aria-label="Buka atau tutup menu navigasi" aria-expanded="${window.innerWidth<=920?mobMenuOpen:deskMenuOpen}" title="${deskMenuOpen?'Tutup Menu Navigasi':'Buka Menu Navigasi'}" onclick="toggleMenuBtn()">${ico('menu',18)}</button><nav class="nav ${deskMenuOpen?'':'desk-hidden'}" id="desknav">${nav}</nav></div><div class="hd-r"><button class="ib" title="Terang / Gelap" aria-label="Terang / Gelap" onclick="toggleTema()">${ico('theme',16)}</button>${usr}</div></header>
  <div class="mob-backdrop ${mobMenuOpen?'open':''}" id="mob_bd" onclick="closeMobMenu()"></div>
  <aside class="mob-drawer ${mobMenuOpen?'open':''}" id="mob_dr" aria-label="Menu Navigasi" aria-hidden="${!mobMenuOpen}">
   <div class="mob-dhead"><img src="./logo-polnes.png" alt=""><div style="flex:1;min-width:0"><b style="display:block;font-size:14px;color:var(--em)">Menu Navigasi</b><span class="mut" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(subProdi)}</span></div><button type="button" class="ib" aria-label="Tutup Menu" onclick="closeMobMenu()">${ico('close',17)}</button></div>
