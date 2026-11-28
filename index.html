@@ -375,14 +375,16 @@ dialog::backdrop{background:rgba(3,25,18,.6);backdrop-filter:blur(4px)}
 .prodibar{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s ease,opacity .25s ease,padding .25s ease,border-color .25s ease}
 .prodibar-clip{overflow:hidden;min-height:0}
 .prodibar.closed{grid-template-rows:0fr;opacity:0;padding-top:0;padding-bottom:0;border-bottom-color:transparent}
-.prodi-tg{display:inline-flex;align-items:center;gap:4px;max-width:100%;border:0;background:none;margin:0;padding:3px 6px 3px 0;color:var(--mut);font:600 11px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;border-radius:8px}
-.prodi-tg:hover{color:var(--em)}
-.prodi-tg:focus-visible,.mk-link:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
-.prodi-tg .pt-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prodi-tg .chev{display:inline-block;font-size:13px;line-height:1;transition:transform .25s ease}
-.prodi-tg[aria-expanded=false] .chev{transform:rotate(-90deg)}
-@media(max-width:800px){.prodi-tg{min-height:28px;max-width:165px}}
-@media(prefers-reduced-motion:reduce){.prodibar,.prodi-tg .chev,.mk-link,.mob-drawer,.mob-backdrop{transition:none!important}}
+.brand{min-width:0}
+.prodi-trig{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin:3px 0 0;padding:3px 9px 3px 9px;border:1px solid rgba(197,160,89,.6);background:var(--card2);color:var(--em-deep);border-radius:99px;font:700 11.5px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+[data-theme=dark] .prodi-trig{color:var(--gd-soft)}
+.prodi-trig:hover{border-color:var(--gd);box-shadow:0 0 0 3px rgba(197,160,89,.18)}
+.prodi-trig:focus-visible,.mk-link:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+.prodi-trig .pt-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prodi-trig .chev{display:inline-block;flex:none;font-size:12px;line-height:1;transition:transform .25s ease}
+.prodi-trig[aria-expanded=true] .chev{transform:rotate(180deg)}
+body.kiosk .prodi-trig{pointer-events:none}body.kiosk .prodi-trig .chev{display:none}
+@media(prefers-reduced-motion:reduce){.prodibar,.prodi-trig .chev,.mk-link,.mob-drawer,.mob-backdrop{transition:none!important}}
 
 /* ===== KARTU MATKUL BISA DIKLIK ===== */
 .mk-link{cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
@@ -394,7 +396,7 @@ dialog::backdrop{background:rgba(3,25,18,.6);backdrop-filter:blur(4px)}
 /* ===== RIWAYAT: GRID GAMBAR BESAR & BANNER DETAIL ===== */
 .riw-grid .mk-img{height:170px}
 .riw-back{margin:0 0 10px}
-.mkban{position:relative;height:190px;border-radius:18px;overflow:hidden;margin-bottom:12px;background:#063B2B;border:2px solid var(--gd);box-shadow:var(--shadow)}
+.mkban{position:relative;height:185px;border-radius:18px;overflow:hidden;margin-bottom:12px;background:#063B2B;border:2px solid var(--gd);box-shadow:var(--shadow)}
 .mkban>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .mkban-in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:14px 18px;color:#fff;background:linear-gradient(to top,rgba(2,18,13,.92),rgba(2,18,13,.55) 55%,rgba(2,18,13,.1))}
 .mkban-code{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--gd-soft)}
@@ -405,7 +407,7 @@ dialog::backdrop{background:rgba(3,25,18,.6);backdrop-filter:blur(4px)}
 .riw-f label{margin:0}.riw-f input{width:min(220px,100%);margin-bottom:0}
 .riw-f .btn{margin-bottom:2px}
 @media(max-width:700px){
- .mkban{height:140px;border-radius:14px}
+ .mkban{height:135px;border-radius:14px}
  .mkban-in{padding:10px 12px;gap:2px}
  .mkban h2{font-size:17px}
  .mkban-chips{font-size:11px;gap:2px 10px}
@@ -435,6 +437,20 @@ dialog::backdrop{background:rgba(3,25,18,.6);backdrop-filter:blur(4px)}
 .tols.late{color:#9A7220}
 [data-theme=dark] .tols.late{color:#F59E0B}
 @media(prefers-reduced-motion:reduce){.spot.pulse,.idle-dot{animation:none}}
+/* ===== RIWAYAT DETAIL: MENU KECIL CEK KEDATANGAN, NOMOR ABSEN, PERINGKAT ===== */
+.riw-h{margin:16px 0 8px}
+.riw-sub{margin:-4px 0 8px}
+.riw-pills{margin:0 0 10px}
+.riw-pills button{display:inline-flex;align-items:center;min-height:34px;padding:6px 14px;transition:background .15s,border-color .15s}
+.riw-pills button:hover{border-color:var(--em)}
+.riw-pills button.on{background:linear-gradient(135deg,#063B2B,#0B5D44);border-color:var(--gd);color:#fff}
+.riw-pills button:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+.absn{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 7px;border-radius:8px;font:800 12.5px 'JetBrains Mono',monospace;background:rgba(16,185,129,.14);color:var(--ok);border:1px solid rgba(16,185,129,.3)}
+.rk{display:inline-flex;align-items:center;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;background:var(--ln);color:var(--mut);vertical-align:middle}
+.rk.top{background:linear-gradient(135deg,#EEDBAE,#C5A059);color:#2a1d04}
+@media(max-width:700px){table.rt.rt-abs tr{display:flex;flex-direction:column}table.rt.rt-abs td.ttl{order:-1}.rk{margin-left:0}}
+/* Layar sempit: lencana peran disembunyikan di pill header (tetap tampil di drawer) agar judul & tombol Prodi muat */
+@media(max-width:520px){.hd .pill .rb{display:none}}
 </style>
 </head>
 <body>
@@ -768,11 +784,12 @@ async function refreshMe(silent){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)refreshMe(true).then(()=>draw(true))});
 
+const ANG_PUB='id,nama,kelas,peran,prodi,tersinkronisasi';
 async function load(){
  const adm=me&&me.peran==='admin',stf=adm||(me&&me.peran==='dosen');
  const reqs=[
   sb.from('mata_kuliah').select('*').order('kode'),
-  stf?sb.from('anggota').select('*').order('nama'):sb.from('anggota').select('id,nama,kelas,peran,prodi,tersinkronisasi').order('nama'),
+  stf?sb.from('anggota').select('*').order('nama'):sb.from('anggota').select(ANG_PUB+',nim').order('nama'),
   sb.from('peserta').select('anggota_id,mata_kuliah_id'),
   sb.from('presensi').select('*').order('tanggal',{ascending:false}).order('masuk',{ascending:false}).limit(1500),
   sb.from('perangkat').select('id,nama,aktif,terakhir_terlihat'),
@@ -783,6 +800,8 @@ async function load(){
   reqs.push(sb.from('notifikasi_log').select('*').order('dikirim_pada',{ascending:false,nullsFirst:false}).limit(80));
  }
  const R=await Promise.all(reqs.map(q=>Promise.resolve(q).catch(()=>({data:null}))));
+ /* Non-staf: kolom nim dicoba dulu (untuk nomor absen). Bila RLS/hak kolom menolak, ulangi tanpa nim agar tidak error. */
+ if(!stf&&R[1]&&R[1].error){try{R[1]=await sb.from('anggota').select(ANG_PUB).order('nama')}catch(e){R[1]={data:null}}}
  const dbMk=R[0].data||[];
  S.mk=(dbMk.length||R[0].error)?dbMk:DEFAULT_OTHER_MK;
  S.err=(R[0].error||R[3].error)?friendlyErr(R[0].error||R[3].error):'';
@@ -831,7 +850,7 @@ function shell(){
  }).join('')+(me&&me.peran==='admin'?`<button type="button" class="pbtn ${activeProdi==='ALL'?'on':''}" onclick="setProdi('ALL')"><span>Semua Prodi</span><small style="opacity:.75">(${S.mk.length})</small></button>`:'');
  $('#app').innerHTML=`<header class="hd">
  <button type="button" class="ib ${deskMenuOpen?'on':''}" id="menubtn" aria-label="Buka atau tutup menu navigasi" aria-expanded="${window.innerWidth<=920?mobMenuOpen:deskMenuOpen}" title="${deskMenuOpen?'Tutup Menu Navigasi':'Buka Menu Navigasi'}" onclick="toggleMenuBtn()">${ico('menu',18)}</button>
- <div class="logo3d"><img src="./logo-polnes.png" alt="Logo Polnes"></div><div class="brand"><h3>Presensi RFID Polnes</h3><button type="button" class="prodi-tg" aria-expanded="${prodiOpen}" aria-controls="prodibar" title="Buka / tutup bilah Program Studi" onclick="toggleProdibar()"><span class="pt-txt">${esc(subProdi)}</span><span class="chev" aria-hidden="true">▾</span></button></div><nav class="nav ${deskMenuOpen?'':'desk-hidden'}" id="desknav">${nav}</nav><div class="hd-r"><button class="ib" title="Terang / Gelap" aria-label="Terang / Gelap" onclick="toggleTema()">${ico('theme',16)}</button>${usr}</div></header>
+ <div class="logo3d"><img src="./logo-polnes.png" alt="Logo Polnes"></div><div class="brand"><h3>Presensi RFID Polnes</h3><button type="button" class="prodi-trig" aria-expanded="${prodiOpen}" aria-controls="prodibar" title="Buka / tutup bilah Program Studi" onclick="toggleProdibar()">${ico('building',12)}<span class="pt-txt">${esc(subProdi)}</span><span class="chev" aria-hidden="true">▾</span></button></div><nav class="nav ${deskMenuOpen?'':'desk-hidden'}" id="desknav">${nav}</nav><div class="hd-r"><button class="ib" title="Terang / Gelap" aria-label="Terang / Gelap" onclick="toggleTema()">${ico('theme',16)}</button>${usr}</div></header>
  <div class="mob-backdrop ${mobMenuOpen?'open':''}" id="mob_bd" onclick="closeMobMenu()"></div>
  <aside class="mob-drawer ${mobMenuOpen?'open':''}" id="mob_dr" aria-label="Menu Navigasi" aria-hidden="${!mobMenuOpen}">
   <div class="mob-dhead"><img src="./logo-polnes.png" alt=""><div style="flex:1;min-width:0"><b style="display:block;font-size:14px;color:var(--em)">Menu Navigasi</b><span class="mut" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(subProdi)}</span></div><button type="button" class="ib" aria-label="Tutup Menu" onclick="closeMobMenu()">${ico('close',17)}</button></div>
@@ -851,10 +870,10 @@ function toggleProdibar(){
  try{localStorage.setItem('prodibar',prodiOpen?'1':'0')}catch(e){}
  const pb=document.getElementById('prodibar');
  if(pb){pb.classList.toggle('closed',!prodiOpen);const c=pb.querySelector('.prodibar-clip');if(c)c.inert=!prodiOpen}
- document.querySelectorAll('.prodi-tg').forEach(b=>b.setAttribute('aria-expanded',String(prodiOpen)));
+ document.querySelectorAll('.prodi-trig').forEach(b=>b.setAttribute('aria-expanded',String(prodiOpen)));
 }
-function openMk(id){sel=String(id);riwDate='';pg='riw';pfRes=null;stopTgPollIfLeft();shell();window.scrollTo(0,0)}
-function riwBack(){sel='';riwDate='';draw();window.scrollTo(0,0)}
+function openMk(id){sel=String(id);riwDate='';riwF='all';pg='riw';pfRes=null;stopTgPollIfLeft();shell();window.scrollTo(0,0)}
+function riwBack(){sel='';riwDate='';riwF='all';draw();window.scrollTo(0,0)}
 function go(p){pg=p;sel='';if(p!=='portal')pfRes=null;stopTgPollIfLeft();shell();window.scrollTo(0,0)}
 function toggleTema(){const t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('tema',t)}catch(e){}}
 function draw(soft){
@@ -876,7 +895,7 @@ function mkCardHtml(k,link,count){
  const tol=k.toleransi_menit??15,lv=isLive(k);
  const badge=lv?'<span class="live">BERLANGSUNG</span>':(k._seed?'<span class="sim-tag">Data Simulasi</span>':'');
  const idq=esc(String(k.id));
- return `<div class="mk ${lv?'now':''}${link?' mk-link':''}"${link?` role="button" tabindex="0" aria-label="Lihat riwayat presensi ${esc(k.nama)}" onclick="openMk('${idq}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMk('${idq}')}"`:''}><div class="mk-img">${badge}${courseImg(k.nama)}</div><div class="mk-info"><span class="mk-code mono">${esc(k.kode)}</span><b class="mk-nm">${esc(k.nama)}</b><div class="mk-meta">${ico('riw',12)} ${DN[k.hari]} · ${hm(k.mulai)}–${hm(k.selesai)}</div><div class="mk-meta">${ico('building',12)} ${esc(k.ruangan||'-')}</div><span class="b ok mk-tol">Toleransi ${tol} mnt</span>${typeof count==='number'?`<span class="b lt">${count} catatan presensi</span>`:''}${link?'<span class="mk-go">Lihat Riwayat →</span>':''}</div></div>`;
+ return `<div class="mk ${lv?'now':''}${link?' mk-link':''}"${link?` role="button" tabindex="0" aria-label="Lihat riwayat presensi ${esc(k.nama)}" onclick="openMk('${idq}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMk('${idq}')}"`:''}><div class="mk-img">${badge}${courseImg(k.nama)}</div><div class="mk-info"><span class="mk-code mono">${esc(k.kode)}</span><b class="mk-nm">${esc(k.nama)}</b><div class="mk-meta">${ico('riw',12)} ${DN[k.hari]} · ${hm(k.mulai)}–${hm(k.selesai)}</div><div class="mk-meta">${ico('building',12)} ${esc(k.ruangan||'-')}</div><span class="b ok mk-tol">Toleransi ${tol} mnt</span>${typeof count==='number'?`<span class="b lt">${count} catatan presensi</span>`:''}${link?'<span class="mk-go">Lihat Presensi →</span>':''}</div></div>`;
 }
 const mkCard=k=>mkCardHtml(k,false);
 const mkCardLink=(k,count)=>mkCardHtml(k,true,count);
@@ -1125,29 +1144,96 @@ const V={
   return `<select onchange="sel=this.value;draw()"><option value="">Semua kelas saya</option>${myMk().map(k=>`<option value="${k.id}" ${k.id==sel?'selected':''}>${esc(k.nama)}</option>`).join('')}</select>${r.map(x=>`<div class="card"><div class="row"><b>${esc(nm(x.anggota_id))}</b>${stSel(x.id,x.status)}</div><div class="mut">${esc(mkn(x.mata_kuliah_id))} · ${x.tanggal} · ${hm(x.masuk)}</div></div>`).join('')}`}
 };
 
-/* ===== RIWAYAT: PILIH MATKUL BERGAMBAR BESAR -> DETAIL DATANG & PULANG ===== */
-let riwDate='';
-function riwBase(k){
- const peranOf=new Map(S.ang.map(a=>[String(a.id),a.peran]));
- return S.pre.filter(x=>x.mata_kuliah_id==k.id&&peranOf.get(String(x.anggota_id))==='mahasiswa');
+/* ===== RIWAYAT: PILIH MATKUL BERGAMBAR BESAR -> DETAIL KEDATANGAN PER TANGGAL ===== */
+let riwDate='',riwF='all';
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function tglId(s){
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));if(!m)return s||'';
+ const d=new Date(+m[1],+m[2]-1,+m[3]);
+ return `${DN[d.getDay()]}, ${+m[3]} ${BLN[+m[2]-1]} ${m[1]}`;
 }
-function riwList(k){return riwBase(k).filter(x=>!riwDate||x.tanggal===riwDate)}
-function riwMeta(k){
- const all=riwList(k).length,shown=Math.min(all,LOG_MAX);
- if(!all)return riwDate?'Tidak ada catatan presensi pada tanggal tersebut.':'Belum ada catatan presensi mahasiswa pada mata kuliah ini.';
- return all>LOG_MAX?`Menampilkan ${shown} catatan terbaru dari ${all}. Pilih tanggal untuk mempersempit.`:`Menampilkan ${all} catatan presensi${riwDate?' pada '+riwDate:''}.`;
+/* Tanggal efektif: pilihan user; bila kosong = hari ini, atau tanggal tap terbaru matkul ini jika hari ini belum ada tap */
+function riwDay(k){
+ if(riwDate)return riwDate;
+ const t=today(),rows=S.pre.filter(x=>x.mata_kuliah_id==k.id);
+ if(!rows.length||rows.some(x=>x.tanggal===t))return t;
+ return rows.reduce((m,x)=>x.tanggal>m?x.tanggal:m,'');
 }
-function riwRows(k){
- const r=riwList(k).slice(0,LOG_MAX);
- return r.map(x=>{
-  const a=S.ang.find(z=>z.id==x.anggota_id)||{},mine=me&&a.id==me.id;
-  return `<tr><td data-label="Tanggal">${esc(x.tanggal)}<td class="ttl" data-label="Nama Mahasiswa"><b>${esc(a.nama||'-')}</b>${mine?' <span class="b ok">Saya</span>':''}<td class="mono" data-label="NIM">${esc(maskNim(a.nim))}<td data-label="Jam Datang">${hm(x.masuk)||'—'}<td data-label="Jam Pulang">${hm(x.pulang)||'—'}<td data-label="Kehadiran">${bd(x.status)}</tr>`;
- }).join('')||'<tr><td colspan=6 class="emp">Tidak ada riwayat presensi untuk filter ini.</tr>';
+/* Nomor absen = 2 digit terakhir NIM; kosong bila NIM belum diisi / tidak diizinkan dibaca */
+const absenOf=a=>{const n=String(cleanNim(a&&a.nim));return n?n.slice(-2):''};
+function riwData(k){
+ const day=riwDay(k),prodi=prodiOf(k),first=new Map();
+ S.pre.forEach(x=>{
+  if(x.mata_kuliah_id!=k.id||x.tanggal!==day)return;
+  const key=String(x.anggota_id),cur=first.get(key);
+  if(!cur||String(x.masuk||'99')<String(cur.masuk||'99'))first.set(key,x);
+ });
+ const mhs=S.ang.filter(a=>a.peran==='mahasiswa'&&a.aktif!==false&&(a.prodi||'')===prodi).map(a=>{
+  const r=first.get(String(a.id))||null;
+  return {a,r,ab:absenOf(a),st:r?r.status:'Tidak Datang'};
+ });
+ mhs.sort((p,q)=>{
+  if(!p.ab!==!q.ab)return p.ab?-1:1;
+  if(p.ab!==q.ab)return p.ab<q.ab?-1:1;
+  const pn=cleanNim(p.a.nim),qn=cleanNim(q.a.nim);
+  if(pn!==qn)return pn<qn?-1:1;
+  return String(p.a.nama||'').localeCompare(String(q.a.nama||''),'id');
+ });
+ const dsn=S.ang.filter(a=>a.peran==='dosen'&&(a.id==k.dosen_id||(a.aktif!==false&&(a.prodi||'')===prodi))).map(a=>{
+  const r=first.get(String(a.id))||null;
+  return {a,r,pengampu:a.id==k.dosen_id,st:r?r.status:'Belum Hadir'};
+ });
+ dsn.sort((p,q)=>(Number(q.pengampu)-Number(p.pengampu))||String(p.a.nama||'').localeCompare(String(q.a.nama||''),'id'));
+ const cnt={all:mhs.length,early:0,late:0,absent:0};
+ mhs.forEach(m=>{if(!m.r)cnt.absent++;else if(m.st==='Hadir')cnt.early++;else if(m.st==='Terlambat')cnt.late++});
+ return {day,mhs,dsn,cnt};
+}
+function riwFiltered(D){
+ const byMasuk=(p,q)=>String(p.r.masuk||'').localeCompare(String(q.r.masuk||''));
+ if(riwF==='early')return D.mhs.filter(m=>m.r&&m.st==='Hadir').sort(byMasuk);
+ if(riwF==='late')return D.mhs.filter(m=>m.r&&m.st==='Terlambat').sort(byMasuk);
+ if(riwF==='absent')return D.mhs.filter(m=>!m.r);
+ return D.mhs;
+}
+const RIW_EMPTY={all:'Belum ada mahasiswa terdaftar pada program studi ini.',early:'Belum ada mahasiswa yang datang tepat waktu pada tanggal ini.',late:'Tidak ada mahasiswa yang terlambat pada tanggal ini.',absent:'Semua mahasiswa sudah memiliki catatan tap pada tanggal ini.'};
+function riwMeta(D){
+ const c=D.cnt,auto=!riwDate&&D.day!==today();
+ if(!c.all)return `${tglId(D.day)}. Belum ada mahasiswa terdaftar pada program studi ini.`;
+ return `${tglId(D.day)}. ${c.early} datang tepat waktu, ${c.late} terlambat, ${c.absent} tidak datang dari ${c.all} mahasiswa.${auto?' Hari ini belum ada tap, jadi yang tampil adalah pertemuan terbaru.':''}`;
+}
+function riwDsnRows(D){
+ if(!D.dsn.length)return '<tr><td colspan="5" class="emp">Belum ada dosen terdaftar untuk mata kuliah ini.</td></tr>';
+ return D.dsn.map(d=>`<tr><td class="ttl" data-label="Nama Dosen"><b>${esc(d.a.nama||'-')}</b>${d.pengampu?' <span class="b lt">Pengampu</span>':''}${me&&d.a.id==me.id?' <span class="b ok">Saya</span>':''}</td><td class="mono" data-label="NIDN / NIP">${esc(maskNim(d.a.nim))}</td><td data-label="Datang">${d.r?(hm(d.r.masuk)||'—'):'—'}</td><td data-label="Pulang">${d.r?(hm(d.r.pulang)||'—'):'—'}</td><td data-label="Kehadiran">${bd(d.st)}</td></tr>`).join('');
+}
+function riwMhsRows(D){
+ const L=riwFiltered(D);
+ if(!L.length)return `<tr><td colspan="6" class="emp">${esc(RIW_EMPTY[riwF]||RIW_EMPTY.all)}</td></tr>`;
+ return L.map((m,i)=>{
+  const a=m.a,mine=me&&a.id==me.id;
+  const rk=riwF==='early'?`<span class="rk${i<3?' top':''}">#${i+1}${i===0?' Paling Awal':''}</span>`:'';
+  return `<tr><td data-label="No. Absen"><span class="absn">${esc(m.ab||'-')}</span></td><td class="ttl" data-label="Nama Mahasiswa"><b>${esc(a.nama||'-')}</b>${mine?' <span class="b ok">Saya</span>':''}${rk}</td><td class="mono" data-label="NIM">${esc(maskNim(a.nim))}</td><td data-label="Datang">${m.r?(hm(m.r.masuk)||'—'):'—'}</td><td data-label="Pulang">${m.r?(hm(m.r.pulang)||'—'):'—'}</td><td data-label="Kehadiran">${bd(m.st)}</td></tr>`;
+ }).join('');
+}
+function riwBody(D,k){
+ const c=D.cnt;
+ const pill=(id,lbl,n)=>`<button type="button" class="${riwF===id?'on':''}" aria-pressed="${riwF===id}" onclick="riwSetF('${id}')">${lbl} (${n})</button>`;
+ return `<h3 class="sec-h riw-h">${ico('kelas',16)} Dosen Pengampu</h3>
+ <div class="card tw rtw"><table class="rt"><thead><tr><th>Nama Dosen</th><th>NIDN / NIP</th><th>Datang</th><th>Pulang</th><th>Kehadiran</th></tr></thead><tbody>${riwDsnRows(D)}</tbody></table></div>
+ <h3 class="sec-h riw-h">${ico('mem',16)} Mahasiswa ${esc(prodiOf(k))}</h3>
+ <div class="mut riw-sub">Diurutkan menurut nomor absen, yaitu 2 digit terakhir NIM.</div>
+ <div class="pills riw-pills" role="group" aria-label="Cek kedatangan">${pill('all','Semua Peserta',c.all)}${pill('early','Datang Paling Awal',c.early)}${pill('late','Terlambat',c.late)}${pill('absent','Tidak Datang',c.absent)}</div>
+ <div class="card tw rtw"><table class="rt rt-abs"><thead><tr><th>No. Absen</th><th>Nama Mahasiswa</th><th>NIM</th><th>Datang</th><th>Pulang</th><th>Kehadiran</th></tr></thead><tbody>${riwMhsRows(D)}</tbody></table></div>`;
 }
 function riwRefresh(){
  const k=S.mk.find(x=>String(x.id)===String(sel));if(!k)return;
- const t=$('#riwtb');if(t)t.innerHTML=riwRows(k);
- const m=$('#riwmeta');if(m)m.textContent=riwMeta(k);
+ const D=riwData(k);
+ const b=$('#riwbody');if(b)b.innerHTML=riwBody(D,k);
+ const m=$('#riwmeta');if(m)m.textContent=riwMeta(D);
+ const d=$('#riw_d');if(d&&d.value!==D.day)d.value=D.day;
+}
+function riwSetF(f){
+ riwF=f;riwRefresh();
+ const b=document.querySelector('#riwbody .riw-pills button.on');if(b)b.focus({preventScroll:true});
 }
 function riwView(){
  if(!me)return '<div class="card">Silakan masuk terlebih dahulu.</div>';
@@ -1159,11 +1245,11 @@ function riwView(){
   return `<div class="row" style="margin-bottom:10px"><h3 class="sec-h" style="margin:0">${ico('riw',16)} Riwayat Presensi — Pilih Mata Kuliah</h3><span class="mut">${esc(activeProdi==='ALL'?'Semua Prodi':activeProdi)} · ${list.length} mata kuliah</span></div>
   <div class="grid riw-grid">${list.map(m=>mkCardLink(m,cnt[m.id]||0)).join('')||'<p class="mut">Belum ada data mata kuliah pada program studi ini.</p>'}</div>`;
  }
- const tol=k.toleransi_menit??15;
+ const tol=k.toleransi_menit??15,D=riwData(k);
  return `<button type="button" class="btn sm riw-back" onclick="riwBack()">← Semua Mata Kuliah</button>
  <section class="mkban">${courseImg(k.nama)}<div class="mkban-in"><span class="mono mkban-code">${esc(k.kode)}${k._seed?' · Data Simulasi':''}</span><h2>${esc(k.nama)}</h2><div class="mkban-chips"><span>${ico('building',12)} ${esc(prodiOf(k))}</span><span>${ico('riw',12)} ${DN[k.hari]} · ${hm(k.mulai)}–${hm(k.selesai)}</span><span>${ico('building',12)} ${esc(k.ruangan||'-')}</span><span>${ico('warn',12)} Toleransi ${tol} mnt</span></div></div></section>
- <div class="card"><div class="riw-f"><label>Filter Tanggal<input type="date" id="riw_d" value="${esc(riwDate)}" onchange="riwDate=this.value;riwRefresh()"></label><button type="button" class="btn sm" onclick="riwDate='';const d=$('#riw_d');if(d)d.value='';riwRefresh()">Semua Tanggal</button></div><div class="mut" id="riwmeta">${esc(riwMeta(k))}</div></div>
- <div class="card tw rtw"><table class="rt"><thead><tr><th>Tanggal<th>Nama Mahasiswa<th>NIM<th>Jam Datang<th>Jam Pulang<th>Kehadiran</tr></thead><tbody id="riwtb">${riwRows(k)}</tbody></table></div>`;
+ <div class="card"><div class="riw-f"><label>Tanggal Pertemuan<input type="date" id="riw_d" value="${esc(D.day)}" onchange="riwDate=this.value;riwRefresh()"></label><button type="button" class="btn sm" onclick="riwDate=today();riwRefresh()">Hari Ini</button></div><div class="mut" id="riwmeta">${esc(riwMeta(D))}</div></div>
+ <div id="riwbody">${riwBody(D,k)}</div>`;
 }
 
 /* ===== PENDAFTARAN & SINKRONISASI MANDIRI USER ===== */
