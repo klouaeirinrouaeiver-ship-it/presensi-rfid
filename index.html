@@ -722,9 +722,9 @@ let mobMenuOpen=false,deskMenuOpen=true;
 try{deskMenuOpen=localStorage.getItem('deskmenu')!=='0'}catch(e){}
 const MENU={
  guest:[['dash','dash','Dashboard']],
- admin:[['dash','dash','Dashboard'],['portal','portal','Portal Saya'],['mk','mk','Mata Kuliah'],['mem','mem','Anggota'],['reg','reg','Registrasi RFID'],['riw','riw','Riwayat'],['log','log','Log Presensi'],['ntf','ntf','Notifikasi'],['xls','xls','Import / Export']],
- mahasiswa:[['dash','dash','Dashboard'],['portal','portal','Portal Saya'],['riw','riw','Riwayat'],['tg','tg','Telegram']],
- dosen:[['dash','dash','Dashboard'],['portal','portal','Portal Saya'],['kelas','kelas','Kelas Saya'],['riw','riw','Riwayat'],['kor','kor','Koreksi'],['xls','xls','Import / Export'],['tg','tg','Telegram']]
+ admin:[['dash','dash','Dashboard'],['portal','portal','Profil'],['mk','mk','Mata Kuliah'],['mem','mem','Anggota'],['reg','reg','Registrasi RFID'],['riw','riw','Riwayat'],['log','log','Log Presensi'],['ntf','ntf','Notifikasi'],['xls','xls','Import / Export']],
+ mahasiswa:[['dash','dash','Dashboard'],['portal','portal','Portal'],['riw','riw','Riwayat'],['tg','tg','Telegram']],
+ dosen:[['dash','dash','Dashboard'],['portal','portal','Portal'],['kelas','kelas','Kelas Saya'],['riw','riw','Riwayat'],['kor','kor','Koreksi'],['xls','xls','Import / Export'],['tg','tg','Telegram']]
 };
 const role=()=>me?me.peran:'guest';
 const mkByProdi=()=>activeProdi==='ALL'?S.mk:S.mk.filter(k=>prodiOf(k)===activeProdi);
@@ -772,7 +772,7 @@ function renderGate(){
  <h1>Presensi RFID Polnes</h1><p class="gate-sub">Sistem Presensi RFID &amp; IoT Real-Time · Jurusan Teknologi Informasi</p>
  <div class="tabs"><button type="button" class="${lt=='google'?'on':''}" onclick="lgn('google')">${ico('kelas',14)} Mahasiswa &amp; Dosen</button><button type="button" class="${lt=='admin'?'on':''}" onclick="lgn('admin')">${ico('shield',14)} Administrator</button></div>
  <div class="gate-body">${lt=='google'?`<button type="button" class="btn gg" onclick="google()">${GSVG} Masuk dengan Google</button>
-  <p class="mut gate-note">Setelah masuk dengan Gmail, isi Nama Asli, Program Studi, dan NIM/NIDN pada Portal Saya, lalu cocokkan dengan scan kartu Mode Auto oleh admin.</p>`
+  <p class="mut gate-note">Setelah masuk dengan Gmail, isi Nama Asli, Program Studi, dan NIM/NIDN pada Portal, lalu cocokkan dengan scan kartu Scan Kartu Otomatis oleh admin.</p>`
  :`<div class="info" id="lerr"></div><label for="em">Email Administrator</label><input id="em" type="email" autocomplete="username" placeholder="admin@polnes.ac.id"><label for="pw">Kata Sandi</label><div class="pw"><input type="password" id="pw" autocomplete="current-password" placeholder="Kata sandi" onkeydown="if(event.key==='Enter')admLogin()"><button type="button" aria-label="Tampilkan kata sandi" onclick="eye(this)">${ico('eye',16)}</button></div><button type="button" class="btn p" id="lbtn" onclick="admLogin()">${ico('lock',15)} Masuk Administrator</button>`}</div>
  </main></div>`;
  bindTilt(app);
@@ -832,7 +832,8 @@ function syncInfo(a){
  return{k:'wait',label:'Data belum cocok',short:'Data belum cocok',detail:'Kartu sudah terdaftar, namun sebagian data diri berbeda dari yang dicatat admin. Selama belum terverifikasi, presensi di alat akan ditolak.'};
 }
 /* catatan_sinkronisasi disimpan di DB dengan kata TRUE/FALSE; tampilkan versi manusiawi tanpa mengubah data */
-const humanCatatan=t=>String(t||'').replace(/Tersinkronisasi TRUE/gi,'Terverifikasi').replace(/Belum sinkron \(FALSE\)/gi,'Belum terverifikasi').replace(/\bFALSE\b/g,'belum terverifikasi').replace(/\bTRUE\b/g,'terverifikasi');
+const renameCatatan=t=>String(t||'').replace(/Portal Saya/g,'Portal').replace(/Mode Auto/g,'Scan Kartu Otomatis').replace(/Data Manual User/g,'Data Diri').replace(/data manual user/g,'data diri user').replace(/ manual user "/g,' di data diri "').replace(/Data Manual/g,'Data Diri').replace(/data manual/g,'data diri');
+const humanCatatan=t=>renameCatatan(t).replace(/Tersinkronisasi TRUE/gi,'Terverifikasi').replace(/Belum sinkron \(FALSE\)/gi,'Belum terverifikasi').replace(/\bFALSE\b/g,'belum terverifikasi').replace(/\bTRUE\b/g,'terverifikasi');
 
 /* ===== FLAG TUR SELESAI (per akun, bertahan lintas sesi/login ulang) ===== */
 const tourKey=()=>me?'tur_selesai:'+(me.auth_user_id||me.id):'';
@@ -1173,7 +1174,7 @@ const V={
    ['non','Nonaktif']
   ];
   if(unAssigned>0&&activeProdi!=='ALL')P.push(['noprodi','Belum Pilih Prodi']);
-  return `<div class="card"><div class="row" style="margin-bottom:10px"><span class="mut">Filter Program Studi: <b>${esc(activeProdi==='ALL'?'Semua Prodi':activeProdi)}</b> (${base.length} anggota) · Sinkronisasi <b>TRUE</b> aktif setelah kartu <b>Mode Auto</b> &amp; <b>Data Manual User</b> cocok</span><button class="btn p sm" onclick="enrollSyncedModal()">${ico('pkg',14)} Daftarkan Paket Matkul (Anggota TRUE)</button></div>
+  return `<div class="card"><div class="row" style="margin-bottom:10px"><span class="mut">Filter Program Studi: <b>${esc(activeProdi==='ALL'?'Semua Prodi':activeProdi)}</b> (${base.length} anggota) · Sinkronisasi <b>TRUE</b> aktif setelah <b>Scan Kartu Otomatis</b> &amp; <b>Data Diri</b> cocok</span><button class="btn p sm" onclick="enrollSyncedModal()">${ico('pkg',14)} Daftarkan Paket Matkul (Anggota TRUE)</button></div>
   <div class="row"><div class="pills">${P.map(p=>`<button class="${mf==p[0]?'on':''}" onclick="mf='${p[0]}';draw()">${p[1]}<small>${c[p[0]]}</small></button>`).join('')}</div><div style="position:relative;width:min(270px,100%)"><span style="position:absolute;left:11px;top:11px;color:var(--mut)">${ico('search',15)}</span><input id="mq" style="padding-left:34px;margin:0" placeholder="Cari nama / NIM / Gmail…" value="${esc(memQ)}" oninput="memQ=this.value;memRefresh()"></div></div></div>
   <div class="card tw rtw"><table class="rt"><thead><tr><th>Nama Asli<th>NIM/NIDN<th>Status Akademik<th>Program Studi<th>Gmail<th>Sinkronisasi<th>Kartu<th>Telegram<th>Keaktifan<th>Aksi</tr></thead><tbody id="memtb">${memRows()}</tbody></table></div>`},
  admin_reg(){
@@ -1194,11 +1195,11 @@ const V={
    const uid=s.uid_tertangkap;
    const defAutoProdi=activeProdi==='ALL'?'Teknologi Rekayasa Komputer':activeProdi;
    const dsnMks=S.mk.filter(k=>prodiOf(k)===defAutoProdi);
-   return `<div class="hero-auto" style="max-width:580px"><div class="row"><b>Mode Auto Aktif (Pendaftaran Kartu &amp; Pencocokan Data)</b><button class="btn sm" onclick="batalAuto()">Batalkan</button></div>
+   return `<div class="hero-auto" style="max-width:580px"><div class="row"><b>Scan Kartu Otomatis Aktif (Pendaftaran Kartu &amp; Pencocokan Data)</b><button class="btn sm" onclick="batalAuto()">Batalkan</button></div>
    <div class="uid-box">${uid?`<div style="font-size:12px;opacity:.85">UID Kartu Tertangkap:</div><b class="mono" style="font-size:24px;letter-spacing:2px;color:var(--gd-soft)">${esc(uid)}</b>${s.pemilik_sebelumnya?`<div style="margin-top:6px;background:rgba(180,35,54,.35);padding:4px 8px;border-radius:8px;font-size:12px">Kartu ini sebelumnya terdaftar milik: <b>${esc(s.pemilik_sebelumnya)}</b></div>`:''}`:`<div class="radar" style="width:110px;height:110px;margin:0 auto 6px"><i></i><i></i><i></i><div class="cardico" style="width:56px;height:36px">${ico('card',20)}</div></div><b>Menunggu tempelan kartu…</b>`}</div>
    <div class="cdown" style="font-size:34px" data-exp="${esc(s.kedaluwarsa)}">--:--</div></div>
    ${uid?`<div class="card" style="max-width:580px"><h3>Rekam Data Pemilik Kartu (Mahasiswa / Dosen / Admin)</h3>
-   <p class="mut" style="margin-top:0">Status otomatis menjadi <b>TRUE</b> apabila data Mode Auto ini <b>cocok</b> dengan data manual yang sudah diisi user di <i>Portal Saya</i>. Jika user belum mengisi data manual atau datanya berbeda, status menjadi <b>FALSE</b> sampai dicocokkan.</p>
+   <p class="mut" style="margin-top:0">Status otomatis menjadi <b>TRUE</b> apabila data hasil Scan Kartu Otomatis ini <b>cocok</b> dengan data diri yang sudah diisi user di <i>Portal</i> masing-masing. Jika user belum mengisi data diri atau datanya berbeda, status menjadi <b>FALSE</b> sampai dicocokkan.</p>
    <div class="r2"><label>Status Akademik<select id="au1" onchange="autoPeran()"><option value="mahasiswa">Mahasiswa</option><option value="dosen">Dosen</option><option value="admin">Admin</option></select></label>
    <label>Program Studi (Paket)<select id="au0" onchange="autoProdiChange()">${PRODI_LIST.map(p=>`<option value="${p.name}" ${p.name===defAutoProdi?'selected':''}>${p.name}</option>`).join('')}</select></label></div>
    <label>Nama Asli Lengkap<input id="au2" placeholder="Nama asli sesuai KTM / SIAKAD"></label>
@@ -1209,12 +1210,12 @@ const V={
    <div class="r2"><button class="btn p" onclick="simpanAuto(false)">Simpan &amp; Selesai</button><button class="btn g" onclick="simpanAuto(true)">Simpan &amp; Scan Berikutnya</button></div></div>`:''}`;
   }
   return `<div class="r2" style="align-items:start">
-   <div class="card"><h3 class="sec-h">${ico('reg',16)} Cara 1: Tap Langsung di Alat (Prodi ${esc(activeProdi==='ALL'?'Semua':activeProdi)})</h3><p class="mut" style="margin-top:0">Pilih anggota (Mahasiswa, Dosen, maupun Admin) yang sudah mengisi data manual di Portal Saya, lalu tempelkan kartunya.</p>
+   <div class="card"><h3 class="sec-h">${ico('reg',16)} Cara 1: Tap Langsung di Alat (Prodi ${esc(activeProdi==='ALL'?'Semua':activeProdi)})</h3><p class="mut" style="margin-top:0">Pilih anggota (Mahasiswa, Dosen, maupun Admin) yang sudah mengisi data diri di Portal masing-masing, lalu tempelkan kartunya.</p>
     <label style="display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--ink)"><input type="checkbox" style="width:auto;margin:0" ${regPrio?'checked':''} onchange="regPrio=this.checked;draw()"> Prioritaskan Anggota Belum Punya Kartu <span class="b lt">${noCard.length}</span></label>
     <label>Pilih Anggota<select id="rt" onchange="regTarget=this.value;draw()"><option value="">— Pilih anggota —</option>${dd}</select></label>
     ${selObj&&!cleanNim(selObj.nim)?`<div class="r2"><label>${selObj.peran==='dosen'?'NIDN / NIP':'NIM'} (isi sekalian)<input id="rtnim" inputmode="numeric" placeholder="Nomor induk"></label>${selObj.peran==='mahasiswa'?`<label>Kelas<input id="rtkls" placeholder="TRK-3A" value="${esc(selObj.kelas||'')}"></label>`:'<div></div>'}</div>`:''}
     <button class="btn p" onclick="mulaiTap()">${ico('pulse',15)} Mulai Menunggu Tap (3 Menit)</button></div>
-   <div class="card"><h3 class="sec-h">${ico('card',16)} Cara 2: Mode Auto (Scan Kartu &amp; Pencocokan Data)</h3><p class="mut" style="margin-top:0">Scan kartu RFID baru (untuk Mahasiswa, Dosen, maupun Admin) dan cocokkan otomatis dengan data manual yang diisi user di Portal Saya.</p><button class="btn g" onclick="regTarget='';mulaiAuto()">Aktifkan Mode Auto (3 Menit)</button></div></div>`;
+   <div class="card"><h3 class="sec-h">${ico('card',16)} Cara 2: Scan Kartu Otomatis (Pencocokan Data)</h3><p class="mut" style="margin-top:0">Scan kartu RFID baru (untuk Mahasiswa, Dosen, maupun Admin) dan cocokkan otomatis dengan data diri yang diisi user di Portal masing-masing.</p><button class="btn g" onclick="regTarget='';mulaiAuto()">Aktifkan Scan Kartu Otomatis (3 Menit)</button></div></div>`;
  },
  admin_log(){
   const prodiMks=mkByProdi();
@@ -1236,7 +1237,7 @@ const V={
   const syn=isSynced(me),locked=syn,sinfo=syncInfo(me);
   const steps=[
    ['Lengkapi Data Diri (Nama Asli & NIM/NIDN)',nomorInduk?(syn?'Data diri cocok dengan data admin':(adaKartu?'Tersimpan — tetapi belum cocok dengan kartu yang didaftarkan admin':'Tersimpan — menunggu verifikasi admin')):'Isi Nama Asli, Prodi, dan NIM/NIDN pada form di sebelah',!!nomorInduk,syn?'Terverifikasi':(nomorInduk?'Menunggu':'Belum')],
-   ['Registrasi Kartu RFID via Mode Auto',adaKartu?(syn?'Kartu RFID aktif & terverifikasi':'Kartu terpasang — menunggu data diri Anda cocok'):'Scan kartu RFID di alat melalui Mode Auto Admin',adaKartu,adaKartu?'Terpasang':'Menunggu'],
+   ['Registrasi Kartu RFID via Scan Kartu Otomatis',adaKartu?(syn?'Kartu RFID aktif & terverifikasi':'Kartu terpasang — menunggu data diri Anda cocok'):'Scan kartu RFID di alat melalui Scan Kartu Otomatis oleh Admin',adaKartu,adaKartu?'Terpasang':'Menunggu'],
    ['Tautkan Notifikasi Telegram',tgSiap?'Pengingat otomatis aktif':'Buka menu Telegram untuk menautkan',tgSiap,tgSiap?'Terhubung':'Belum']];
   const done=steps.filter(s=>s[2]).length;
   const cardTitle=adm?'KARTU IDENTITAS ADMINISTRATOR':(dsn?'KARTU IDENTITAS DOSEN DIGITAL':'KARTU TANDA MAHASISWA DIGITAL');
@@ -1244,8 +1245,8 @@ const V={
   const manualOk=syn||Boolean(nomorInduk&&me.prodi&&me.nama&&String(me.nama).trim().toLowerCase()!==emailPre);
   const kartuOk=syn||adaKartu;
   const bM=syn?'ok':(manualOk?'part':'no'),bK=syn?'ok':(kartuOk?'part':'no'),bS=syn?'ok':((manualOk&&kartuOk)?'part':'no');
-  const bNote=syn?'Kedua sisi cocok — akun Anda sudah terverifikasi.':(!manualOk&&!kartuOk?'Kedua sisi belum terisi: lengkapi Data Manual di bawah, lalu minta admin mendaftarkan kartu Anda lewat Mode Auto.':(!manualOk?'Sisi kiri belum terisi: lengkapi Nama Asli, Program Studi, dan NIM/NIDN pada formulir di bawah.':(!kartuOk?'Sisi kanan belum terisi: kartu RFID Anda belum didaftarkan admin lewat Mode Auto.':'Kedua sisi sudah terisi, tetapi datanya belum cocok. Samakan data manual dengan data Mode Auto.')));
-  const bridge=`<div class="bridge" role="group" aria-label="Jembatan sinkronisasi Data Manual, Status, dan Kartu Mode Auto"><div class="bn ${bM}">${ico(bM==='no'?'warn':'check',14)}<b>1. Data Manual User</b><small>${bM==='ok'?'Cocok':bM==='part'?'Terisi':'Belum terisi'}</small></div><div class="bl ${bM}"></div><div class="bn ${bS}"><b>Status: ${esc(sinfo.label)}</b></div><div class="bl ${bK}"></div><div class="bn ${bK}">${ico(bK==='no'?'warn':'check',14)}<b>2. Kartu Mode Auto</b><small>${bK==='ok'?'Cocok':bK==='part'?'Terpasang':'Belum terdaftar'}</small></div></div><div class="mut bridge-note">${esc(bNote)}</div>`;
+  const bNote=syn?'Kedua sisi cocok — akun Anda sudah terverifikasi.':(!manualOk&&!kartuOk?'Kedua sisi belum terisi: lengkapi Data Diri di bawah, lalu minta admin mendaftarkan kartu Anda lewat Scan Kartu Otomatis.':(!manualOk?'Sisi kiri belum terisi: lengkapi Nama Asli, Program Studi, dan NIM/NIDN pada formulir di bawah.':(!kartuOk?'Sisi kanan belum terisi: kartu RFID Anda belum didaftarkan admin lewat Scan Kartu Otomatis.':'Kedua sisi sudah terisi, tetapi datanya belum cocok. Samakan data diri dengan data hasil Scan Kartu Otomatis.')));
+  const bridge=`<div class="bridge" role="group" aria-label="Jembatan verifikasi Data Diri, Status, dan Kartu RFID"><div class="bn ${bM}">${ico(bM==='no'?'warn':'check',14)}<b>1. Data Diri</b><small>${bM==='ok'?'Cocok':bM==='part'?'Terisi':'Belum terisi'}</small></div><div class="bl ${bM}"></div><div class="bn ${bS}"><b>Status: ${esc(sinfo.label)}</b></div><div class="bl ${bK}"></div><div class="bn ${bK}">${ico(bK==='no'?'warn':'check',14)}<b>2. Kartu RFID</b><small>${bK==='ok'?'Cocok':bK==='part'?'Terpasang':'Belum terdaftar'}</small></div></div><div class="mut bridge-note">${esc(bNote)}</div>`;
   let h=`<div class="portal-grid">
    <div>
     <div class="ktm"><div class="ktm-in"><div class="ktm-top"><img src="./logo-polnes.png" alt=""><div><small>${cardTitle}</small><b>${esc(me.prodi||'Program Studi Belum Dipilih')}</b><small style="letter-spacing:.06em">Politeknik Negeri Samarinda</small></div></div>
@@ -1256,7 +1257,7 @@ const V={
    </div>
 
    <div class="card" id="pf_card">
-    <div class="row" style="margin-bottom:8px"><h3 class="sec-h" style="margin:0">${ico('userCheck',16)} Data Manual User &amp; Sinkronisasi</h3><span class="b ${sinfo.k==='ok'?'ok':sinfo.k==='wait'?'lt':'er'}">${esc(sinfo.short)}</span></div>
+    <div class="row" style="margin-bottom:8px"><h3 class="sec-h" style="margin:0">${ico('userCheck',16)} Data Diri &amp; Verifikasi</h3><span class="b ${sinfo.k==='ok'?'ok':sinfo.k==='wait'?'lt':'er'}">${esc(sinfo.short)}</span></div>
     <div class="sync-box ${syn?'ok':'er'}">
      <b>Status: ${esc(sinfo.label)}</b>
      <div class="mut" style="margin-top:2px">${esc(humanCatatan(me.catatan_sinkronisasi)||sinfo.detail)}</div>
@@ -1272,7 +1273,7 @@ const V={
      <label id="pf_kls_w" style="display:${me.peran==='mahasiswa'?'block':'none'}">Kelas<input id="pf_kls" value="${esc(me.kelas||'')}" placeholder="Contoh: TRK-3A / TK-3A"></label>
     </div>
     <label>Email Gmail Terdaftar<input value="${esc(me.email||'-')}" disabled></label>
-    <div id="pf_result">${renderPfRes()}</div><button type="button" class="btn p" id="pf_btn" onclick="simpanProfilMandiri(this)">${ico('check',15)} ${syn?'Perbarui Nama & Kelas':'Simpan Data Manual & Cek Sinkronisasi'}</button>
+    <div id="pf_result">${renderPfRes()}</div><button type="button" class="btn p" id="pf_btn" onclick="simpanProfilMandiri(this)">${ico('check',15)} ${syn?'Perbarui Nama & Kelas':'Simpan Data Diri & Cek Verifikasi'}</button>
     ${locked?'<p class="mut" style="margin:8px 0 0">Status Akademik, Program Studi, dan Nomor Induk terkunci karena akun Anda sudah <b>terverifikasi</b>.</p>':''}
    </div>
   </div>`;
@@ -1478,9 +1479,9 @@ function renderPfRes(){
 function buildPfRes(){
  const syn=isSynced(me),kartu=hasCard(me);
  if(syn)return{kind:'ok',title:'Tersimpan — akun Anda terverifikasi',detail:'Data diri Anda sudah cocok dengan kartu RFID yang direkam admin. Presensi di alat akan diterima.',steps:[]};
- const cek='Pastikan keempat data ini sama persis dengan yang dimasukkan admin di Mode Auto: Nama sesuai KTM/SIAKAD, NIM/NIDN, Program Studi, dan Gmail yang Anda pakai untuk login.';
- if(!kartu)return{kind:'warn',title:'Tersimpan — menunggu verifikasi admin',detail:'Data diri Anda sudah aman di sistem, tetapi kartu RFID Anda belum didaftarkan, jadi belum ada data yang dapat dicocokkan.',steps:['Temui admin dan minta kartu Anda di-scan lewat Mode Auto.',cek,'Setelah itu buka halaman ini lagi; status berubah menjadi Terverifikasi otomatis.']};
- return{kind:'warn',title:'Tersimpan — kartu sudah ada, tetapi data belum cocok',detail:me.catatan_sinkronisasi?humanCatatan(me.catatan_sinkronisasi):'Kartu Anda sudah terdaftar, namun sebagian data manual berbeda dari data Mode Auto.',steps:[cek,'Jika ada yang berbeda, perbaiki di form ini atau minta admin mengoreksinya lewat menu Anggota → Atur Status Akademik.']};
+ const cek='Pastikan keempat data ini sama persis dengan yang dimasukkan admin di Scan Kartu Otomatis: Nama sesuai KTM/SIAKAD, NIM/NIDN, Program Studi, dan Gmail yang Anda pakai untuk login.';
+ if(!kartu)return{kind:'warn',title:'Tersimpan — menunggu verifikasi admin',detail:'Data diri Anda sudah aman di sistem, tetapi kartu RFID Anda belum didaftarkan, jadi belum ada data yang dapat dicocokkan.',steps:['Temui admin dan minta kartu Anda di-scan lewat Scan Kartu Otomatis.',cek,'Setelah itu buka halaman ini lagi; status berubah menjadi Terverifikasi otomatis.']};
+ return{kind:'warn',title:'Tersimpan — kartu sudah ada, tetapi data belum cocok',detail:me.catatan_sinkronisasi?humanCatatan(me.catatan_sinkronisasi):'Kartu Anda sudah terdaftar, namun sebagian data diri berbeda dari data hasil Scan Kartu Otomatis.',steps:[cek,'Jika ada yang berbeda, perbaiki di form ini atau minta admin mengoreksinya lewat menu Anggota → Atur Status Akademik.']};
 }
 function showPfRes(){const el=$('#pf_result');if(el){el.innerHTML=renderPfRes();replayAnim(el.firstElementChild,'anim-in');el.scrollIntoView({behavior:'smooth',block:'nearest'})}}
 
@@ -1697,7 +1698,7 @@ async function kirimNotifManual(btn){
 }
 
 /* ===== REGISTRASI RFID & PENCOCOKAN MODE AUTO VS MANUAL USER ===== */
-async function mulaiAuto(){const {error}=await sb.from('sesi_registrasi').insert({});if(error)return toast(error.message);toast('Mode Auto aktif! Tempelkan kartu ke alat.');await load();draw()}
+async function mulaiAuto(){const {error}=await sb.from('sesi_registrasi').insert({});if(error)return toast(error.message);toast('Scan Kartu Otomatis aktif! Tempelkan kartu ke alat.');await load();draw()}
 async function mulaiTap(){
  const s=$('#rt');regTarget=s?s.value:regTarget;
  if(!regTarget)return toast('Pilih anggota terlebih dahulu');
@@ -1725,7 +1726,7 @@ async function assignKartu(){
    uid_kartu:uid,
    tersinkronisasi:hasManual,
    sumber_daftar:hasManual?'sinkron_dua_arah':'admin',
-   catatan_sinkronisasi:hasManual?'Tersinkronisasi TRUE (Kartu tertaut & data manual user lengkap)':'Kartu tertaut; menunggu user melengkapi data manual di Portal Saya'
+   catatan_sinkronisasi:hasManual?'Tersinkronisasi TRUE (Kartu tertaut & data diri user lengkap)':'Kartu tertaut; menunggu user melengkapi data diri di Portal'
   };
   let res=await sb.from('anggota').update(upd).eq('id',id);
   if(res.error&&/tersinkronisasi|sumber_daftar|catatan_sinkronisasi/i.test(res.error.message)){delete upd.tersinkronisasi;delete upd.sumber_daftar;delete upd.catatan_sinkronisasi;res=await sb.from('anggota').update(upd).eq('id',id);}
@@ -1760,26 +1761,26 @@ function detectUserMismatch(userRow,adminInput){
  const uPeran=(userRow.peran||'').trim();
  const userFilledManual=Boolean(uNim&&uProdi&&uNama&&uNama.toLowerCase()!==emailPrefix);
  if(!userFilledManual){
-  diffs.push('User belum melengkapi data manual (Nama Asli, NIM/NIDN, dan Program Studi) di Portal Saya');
+  diffs.push('User belum melengkapi data diri (Nama Asli, NIM/NIDN, dan Program Studi) di Portal');
   return{diffs,userFilledManual:false};
  }
  if(uNama.toLowerCase()!==adminInput.nama.toLowerCase()){
-  diffs.push(`Nama manual user "${uNama}" ≠ Mode Auto "${adminInput.nama}"`);
+  diffs.push(`Nama di data diri "${uNama}" ≠ Scan Kartu Otomatis "${adminInput.nama}"`);
  }
  if(!adminInput.nim||uNim.toLowerCase()!==adminInput.nim.toLowerCase()){
-  diffs.push(`NIM/NIDN manual user "${uNim}" ≠ Mode Auto "${adminInput.nim||'(kosong)'}"`);
+  diffs.push(`NIM/NIDN di data diri "${uNim}" ≠ Scan Kartu Otomatis "${adminInput.nim||'(kosong)'}"`);
  }
  if(uProdi!==adminInput.prodi){
-  diffs.push(`Prodi manual user "${uProdi}" ≠ Mode Auto "${adminInput.prodi}"`);
+  diffs.push(`Prodi di data diri "${uProdi}" ≠ Scan Kartu Otomatis "${adminInput.prodi}"`);
  }
  if(uPeran&&uPeran!==adminInput.peran){
-  diffs.push(`Status akademik manual user "${PL[uPeran]||uPeran}" ≠ Mode Auto "${PL[adminInput.peran]||adminInput.peran}"`);
+  diffs.push(`Status akademik di data diri "${PL[uPeran]||uPeran}" ≠ Scan Kartu Otomatis "${PL[adminInput.peran]||adminInput.peran}"`);
  }
  return{diffs,userFilledManual:true};
 }
 function showMismatchAlert(diffs,isConflict){
- dlg(`<div style="text-align:center;color:${isConflict?'var(--er)':'#9A7220'}">${ico('warn',36)}<h3 style="margin:8px 0 4px">${isConflict?'Data Awal User Tidak Sesuai!':'Menunggu Data Manual User'}</h3></div>
- <div class="sync-box er"><b>Status Sinkronisasi Ditetapkan: FALSE</b><div class="mut" style="margin-top:4px">Kartu RFID berhasil direkam, namun status tetap <b>FALSE</b> (LCD perangkat menolak presensi) sampai data Mode Auto dan data manual user di <i>Portal Saya</i> cocok 100%.</div></div>
+ dlg(`<div style="text-align:center;color:${isConflict?'var(--er)':'#9A7220'}">${ico('warn',36)}<h3 style="margin:8px 0 4px">${isConflict?'Data Awal User Tidak Sesuai!':'Menunggu Data Diri'}</h3></div>
+ <div class="sync-box er"><b>Status Sinkronisasi Ditetapkan: FALSE</b><div class="mut" style="margin-top:4px">Kartu RFID berhasil direkam, namun status tetap <b>FALSE</b> (LCD perangkat menolak presensi) sampai data Scan Kartu Otomatis dan data diri user di <i>Portal</i> miliknya cocok 100%.</div></div>
  <div style="font-size:12.5px;margin-bottom:12px"><b>Keterangan:</b><ul style="margin:6px 0 0;padding-left:18px">${diffs.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>
  <div class="row" style="justify-content:flex-end"><button class="btn p sm" onclick="cls()">Mengerti</button></div>`);
 }
@@ -1801,7 +1802,7 @@ async function simpanAuto(lanjut){
   const {diffs,userFilledManual}=detectUserMismatch(existingUser,{nama:namaVal,nim:nimVal,prodi:prodiVal,peran:peranVal});
   const isMatch=diffs.length===0;
   const note=isMatch
-   ?'Tersinkronisasi TRUE (Data Mode Auto & Data Manual User cocok)'
+   ?'Tersinkronisasi TRUE (Data Scan Kartu Otomatis & Data Diri cocok)'
    :`Belum sinkron (FALSE): ${diffs.join('; ')}`;
   const upd={
    nama:namaVal,
@@ -1828,23 +1829,23 @@ async function simpanAuto(lanjut){
   if(lanjut)await sb.from('sesi_registrasi').insert({});
   await load();draw();
   if(!isMatch){
-   toast(userFilledManual?'PERINGATAN: Data tidak sesuai dengan data awal user! Status: FALSE':'Kartu direkam (Status: FALSE). Menunggu user mengisi data manual yang cocok.');
+   toast(userFilledManual?'PERINGATAN: Data tidak sesuai dengan data awal user! Status: FALSE':'Kartu direkam (Status: FALSE). Menunggu user mengisi data diri yang cocok.');
    showMismatchAlert(diffs,userFilledManual);
   }else{
-   toast('Sinkronisasi TRUE: Data Mode Auto & data manual user 100% cocok!');
+   toast('Sinkronisasi TRUE: Data Scan Kartu Otomatis & data diri user 100% cocok!');
   }
   return;
  }
 
  const {data,error}=await sb.rpc('simpan_mode_auto',{p_sesi_id:S.sesi.id,p_peran:peranVal,p_nama:namaVal,p_nim:nimVal,p_kelas:kelasVal,p_email:emailVal,p_no_wa:null,p_mk_ids:peranVal==='dosen'?dsnMks:[],p_lanjut:lanjut});
  if(error||data?.error)return toast(error?.message||data.error);
- const metaUpd={prodi:prodiVal,tersinkronisasi:false,sumber_daftar:'admin',catatan_sinkronisasi:'Kartu terdaftar di Mode Auto; menunggu user login & mengisi data manual yang cocok'};
+ const metaUpd={prodi:prodiVal,tersinkronisasi:false,sumber_daftar:'admin',catatan_sinkronisasi:'Kartu terdaftar di Scan Kartu Otomatis; menunggu user login & mengisi data diri yang cocok'};
  const q=emailVal?sb.from('anggota').update(metaUpd).ilike('email',emailVal):sb.from('anggota').update(metaUpd).eq('uid_kartu',uid);
  await q.catch(()=>{});
  await load();
  const created=S.ang.find(x=>x.uid_kartu===uid||(emailVal&&(x.email||'').toLowerCase()===emailVal));
  if(created&&peranVal==='mahasiswa')await enrollProdiPackage(created.id,prodiVal);
- toast(lanjut?'Kartu direkam (Status: FALSE hingga user isi data manual). Scan berikutnya!':'Kartu direkam di Mode Auto (Status: FALSE hingga user isi data manual yang cocok).');
+ toast(lanjut?'Kartu direkam (Status: FALSE hingga user isi data diri). Scan berikutnya!':'Kartu direkam di Scan Kartu Otomatis (Status: FALSE hingga user isi data diri yang cocok).');
  await load();draw();
 }
 
@@ -1856,7 +1857,7 @@ function enrollSyncedModal(){
  const pool=syncedInProdi.length?syncedInProdi:syncedAll;
  if(!syncedAll.length){
   dlg(`<h3>Daftarkan Mata Kuliah (Anggota Tersinkronisasi)</h3>
-  <div class="sync-box er"><b>Belum Ada Anggota Berstatus TRUE</b><div class="mut" style="margin-top:4px">Pendaftaran paket mata kuliah hanya tersedia untuk Mahasiswa atau Dosen yang sudah <b>Tersinkronisasi (TRUE)</b> (kartu Mode Auto &amp; data manual user cocok).</div></div>
+  <div class="sync-box er"><b>Belum Ada Anggota Berstatus TRUE</b><div class="mut" style="margin-top:4px">Pendaftaran paket mata kuliah hanya tersedia untuk Mahasiswa atau Dosen yang sudah <b>Tersinkronisasi (TRUE)</b> (kartu Scan Kartu Otomatis &amp; data diri user cocok).</div></div>
   <div class="row" style="justify-content:flex-end"><button class="btn p sm" onclick="cls()">Tutup</button></div>`);
   return;
  }
@@ -1953,7 +1954,7 @@ function editUsr(id){
  dlg(`<h3>Atur Status Akademik &amp; Paket Mata Kuliah Prodi</h3>
  <div class="sync-box ${syn?'ok':'er'}" style="margin-bottom:10px">
   <div class="row" style="margin-bottom:2px"><b>Status Sinkronisasi Database:</b>${syncBadge(a)}</div>
-  <div class="mut">${esc(a.catatan_sinkronisasi||(syn?'Data Mode Auto & manual user cocok (TRUE).':'Belum sinkron (FALSE). Pengecekan manual hanya dapat dilakukan langsung di tabel public.anggota pada Database Supabase.'))}</div>
+  <div class="mut">${esc(renameCatatan(a.catatan_sinkronisasi)||(syn?'Data Scan Kartu Otomatis & data diri user cocok (TRUE).':'Belum sinkron (FALSE). Pengecekan manual hanya dapat dilakukan langsung di tabel public.anggota pada Database Supabase.'))}</div>
  </div>
  <div class="r2"><label>Status Akademik<select id="u1" onchange="$('#u4w').style.display=this.value==='mahasiswa'?'block':'none';$('#u_pkg').style.display=this.value==='mahasiswa'?'block':'none'"><option value="mahasiswa" ${a.peran=='mahasiswa'?'selected':''}>Mahasiswa</option><option value="dosen" ${a.peran=='dosen'?'selected':''}>Dosen</option><option value="admin" ${a.peran=='admin'?'selected':''}>Admin</option></select></label>
  <label>Program Studi (Paket)<select id="u0" onchange="$('#u_pkg').innerHTML=renderPaketPreview(this.value)">${PRODI_LIST.map(p=>`<option value="${p.name}" ${defProdi===p.name?'selected':''}>${p.name}</option>`).join('')}</select></label></div>
@@ -2002,7 +2003,7 @@ async function statLoad(){
 function xlsView(){return `<div class="card"><h3>Template &amp; Export</h3><div class="row" style="justify-content:flex-start"><button class="btn sm" onclick="tpl()">Unduh Template .xlsx</button><button class="btn p sm" style="width:auto" onclick="exportXls(this)">Export Laporan .xlsx (3 Sheet)</button></div></div><div class="card"><h3>Import Data .xlsx</h3><input type="file" accept=".xlsx,.xls" onchange="pickXls(this)">${pv.length?`<p class="mut">${pv.length} baris terbaca</p><button class="btn p sm" style="width:auto" onclick="saveImp()">Simpan Data Import</button>`:''}</div>`}
 function tpl(){if(!needXlsx())return;const ws=XLSX.utils.aoa_to_sheet([['Status_Akademik','NIM_atau_NIDN','Nama','Kelas','Program_Studi','Email_Gmail','Kode_Matkul_Dosen'],['mahasiswa','256661001','Budi Santoso','TRK-3A','Teknologi Rekayasa Komputer','budi@gmail.com',''],['dosen','198501012010','Dr. Siti Aminah','','Teknik Informatika','siti@gmail.com','TI101']]),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Template');XLSX.writeFile(wb,'template-presensi-polnes.xlsx')}
 async function pickXls(inp){const f=inp.files[0];if(!f)return;if(!needXlsx())return;let wb;try{wb=XLSX.read(await f.arrayBuffer())}catch(e){return toast('File Excel tidak dapat dibaca. Pastikan formatnya .xlsx yang valid.')}pv=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});draw()}
-async function saveImp(){let n=0;for(const r of pv){const nim=String(r.NIM_atau_NIDN||'').trim(),nama=String(r.Nama||'').trim(),peran=String(r.Status_Akademik||r.Peran||'mahasiswa').toLowerCase().trim(),prodi=String(r.Program_Studi||activeProdi||'Teknologi Rekayasa Komputer').trim(),email=String(r.Email_Gmail||'').trim().toLowerCase()||null,mks=String(r.Kode_Matkul_Dosen||r.Kode_Matkul||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean);if(!nim||!nama)continue;if(me.peran==='admin'){const {data:a}=await sb.from('anggota').upsert({nim,nama,kelas:String(r.Kelas||'').trim(),peran,prodi,email,aktif:true,tersinkronisasi:false,sumber_daftar:'admin',catatan_sinkronisasi:'Import master; menunggu kartu Mode Auto & data manual user'},{onConflict:'nim'}).select().single();if(a){n++;if(peran==='mahasiswa')await enrollProdiPackage(a.id,prodi);else if(peran==='dosen'){for(const c of mks){const k=S.mk.find(x=>x.kode==c);if(k)await sb.from('mata_kuliah').update({dosen_id:a.id}).eq('id',k.id)}}}}else{for(const c of mks){const k=S.mk.find(x=>x.kode==c&&x.dosen_id==me.id);if(k){const {data}=await sb.rpc('tambah_peserta',{p_nim:nim,p_mk:k.id});if(data)n++}}}}toast(n+' data berhasil diproses');pv=[];await load();draw()}
+async function saveImp(){let n=0;for(const r of pv){const nim=String(r.NIM_atau_NIDN||'').trim(),nama=String(r.Nama||'').trim(),peran=String(r.Status_Akademik||r.Peran||'mahasiswa').toLowerCase().trim(),prodi=String(r.Program_Studi||activeProdi||'Teknologi Rekayasa Komputer').trim(),email=String(r.Email_Gmail||'').trim().toLowerCase()||null,mks=String(r.Kode_Matkul_Dosen||r.Kode_Matkul||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean);if(!nim||!nama)continue;if(me.peran==='admin'){const {data:a}=await sb.from('anggota').upsert({nim,nama,kelas:String(r.Kelas||'').trim(),peran,prodi,email,aktif:true,tersinkronisasi:false,sumber_daftar:'admin',catatan_sinkronisasi:'Import master; menunggu kartu Scan Kartu Otomatis & data diri user'},{onConflict:'nim'}).select().single();if(a){n++;if(peran==='mahasiswa')await enrollProdiPackage(a.id,prodi);else if(peran==='dosen'){for(const c of mks){const k=S.mk.find(x=>x.kode==c);if(k)await sb.from('mata_kuliah').update({dosen_id:a.id}).eq('id',k.id)}}}}else{for(const c of mks){const k=S.mk.find(x=>x.kode==c&&x.dosen_id==me.id);if(k){const {data}=await sb.rpc('tambah_peserta',{p_nim:nim,p_mk:k.id});if(data)n++}}}}toast(n+' data berhasil diproses');pv=[];await load();draw()}
 async function exportXls(btn){
  if(exportXls.busy)return;
  if(!needXlsx())return;
@@ -2023,7 +2024,7 @@ async function exportXls(btn){
 const TOUR_STEPS=[
  {pg:'dash',sel:'.dash-split',title:'Dashboard: Pantauan Real-Time',body:'Halaman ini menampilkan pantauan tap kartu RFID secara real-time (Live Tap Spotlight) dan jadwal kuliah aktif untuk setiap Program Studi.',btn:'Lanjut → (1/4)'},
  {pg:'portal',sel:'.ktm',title:'KTM Digital & Status Verifikasi',body:'Ini KTM Digital Anda. Selama status Anda belum Terverifikasi, kartu RFID belum bisa dipakai presensi di alat — sampai data diri Anda dan kartu yang didaftarkan admin saling cocok.',btn:'Lanjut → (2/4)'},
- {pg:'portal',sel:'#pf_card',title:'Data Manual User & Sinkronisasi',body:'Wajib isi Nama Asli sesuai KTM/SIAKAD, Program Studi, dan NIM/NIDN pada formulir ini, lalu tekan Simpan agar cocok 100% dengan data yang direkam Admin di Mode Auto.',btn:'Lanjut → (3/4)'},
+ {pg:'portal',sel:'#pf_card',title:'Data Diri & Verifikasi',body:'Wajib isi Nama Asli sesuai KTM/SIAKAD, Program Studi, dan NIM/NIDN pada formulir ini, lalu tekan Simpan agar cocok 100% dengan data yang direkam Admin di Scan Kartu Otomatis.',btn:'Lanjut → (3/4)'},
  {pg:'tg',sel:'#tg_card',title:'Notifikasi Telegram Otomatis',body:'Tautkan Telegram dalam 1 klik untuk menerima pengingat otomatis tepat saat jam kuliah dimulai.',btn:'Selesai & Isi Data Sekarang →',final:true}
 ];
 const TOUR={on:false,i:0,tok:0};
