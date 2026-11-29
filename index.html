@@ -493,7 +493,10 @@ dialog[open]::backdrop{animation:fadeIn 220ms var(--ease) backwards}
 dialog.closing{animation:dlgOut 160ms var(--ease) both}
 dialog.closing::backdrop{animation:fadeOut 160ms var(--ease) both}
 #ts{transform:translate(-50%,16px);opacity:0;visibility:hidden;pointer-events:none;transition:transform 240ms var(--ease),opacity 240ms var(--ease),visibility 0s linear 240ms}
-#ts.show{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+#ts.show,#ts.toast-show{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+#ts.toast-er{background:#B42336;border-left-color:#F0707F}
+#ts.toast-wn{background:#C5A059;border-left-color:#E8D4A2;color:#2a1d04}
+[data-theme=dark] #ts.toast-wn{color:#2a1d04}
 
 /* 5. Form & hasil sinkronisasi */
 .ferr,.anim-in{animation:slideFade 180ms var(--ease) backwards}
@@ -684,7 +687,69 @@ const today=()=>_witaDateFmt.format(new Date());
 const mn=t=>{if(!t)return 0;const a=t.split(':');return +a[0]*60+ +a[1]};
 const hm=t=>(t||'').slice(0,5);
 const hms=t=>(t||'').slice(0,8);
-const toast=m=>{const t=$('#ts');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),5000)};
+/* ===== HELPER: TERJEMAHKAN ERROR DATABASE KE BAHASA INDONESIA ===== */
+function terjemahkanErrorDB(err){
+  if(!err)return 'Gagal memproses data. Silakan coba lagi.';
+  const msg=String(err.message||err).toLowerCase();
+  const code=err.code||'';
+
+  // Unique constraint violations (kode 23505)
+  if(code==='23505'||msg.includes('duplicate key')||msg.includes('unique constraint')){
+    if(msg.includes('nim')||msg.includes('anggota_nim_key')||msg.includes('nidn'))
+      return 'NIM atau NIDN tersebut sudah terdaftar di sistem. Silakan periksa kembali.';
+    if(msg.includes('uid')||msg.includes('rfid')||msg.includes('kartu'))
+      return 'Kartu RFID ini sudah digunakan oleh anggota lain.';
+    if(msg.includes('email'))
+      return 'Email tersebut sudah terdaftar. Gunakan email lain atau hubungi admin.';
+    if(msg.includes('telegram_chat_id'))
+      return 'Akun Telegram ini sudah terhubung ke anggota lain.';
+    return 'Data yang dimasukkan sudah terdaftar sebelumnya.';
+  }
+
+  // Not-null violation (kode 23502)
+  if(code==='23502'||msg.includes('not-null')||msg.includes('null value in column'))
+    return 'Mohon lengkapi seluruh kolom wajib sebelum menyimpan.';
+
+  // Foreign key violation (kode 23503)
+  if(code==='23503'||msg.includes('foreign key'))
+    return 'Data referensi tidak ditemukan. Pastikan data terkait sudah ada.';
+
+  // Check constraint (kode 23514)
+  if(code==='23514'||msg.includes('check constraint'))
+    return 'Data tidak memenuhi syarat validasi. Periksa isian Anda.';
+
+  // Permission / RLS
+  if(code==='42501'||msg.includes('permission denied')||msg.includes('row-level security'))
+    return 'Anda tidak memiliki izin untuk melakukan aksi ini.';
+
+  // Network errors
+  if(msg.includes('failed to fetch')||msg.includes('networkerror')||msg.includes('network request failed')
+    ||msg.includes('econnrefused')||msg.includes('enotfound')||msg.includes('timeout'))
+    return 'Gagal terhubung ke server. Periksa koneksi internet Anda.';
+
+  // Auth errors
+  if(msg.includes('invalid login')||msg.includes('invalid credentials')||msg.includes('email not confirmed'))
+    return 'Email atau kata sandi salah, atau akun belum diverifikasi.';
+
+  if(msg.includes('jwt expired')||msg.includes('token expired')||msg.includes('session expired'))
+    return 'Sesi Anda telah berakhir. Silakan masuk kembali.';
+
+  // Fallback: gunakan pesan asli jika pendek, atau pesan generik
+  const raw=String(err.message||err);
+  if(raw.length<120) return raw;
+  console.error('DB Error (asli):', err);
+  return 'Gagal memproses data. Silakan coba lagi.';
+}
+
+/* ===== TOAST DENGAN DUKUNGAN TIPE (SUKSES/ERROR/WARNING) ===== */
+function toast(pesan, tipe='info'){
+  const t=$('#ts');
+  if(!t) return;
+  t.textContent=pesan;
+  t.className='toast-show '+(tipe==='error'?'toast-er':tipe==='warn'?'toast-wn':'');
+  clearTimeout(toast.h);
+  toast.h=setTimeout(()=>t.className='',5000);
+}
 const RM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const FINE=!!(window.matchMedia&&matchMedia('(pointer: fine)').matches);
 function bindTilt(root){
@@ -824,7 +889,7 @@ function eye(b){const i=b.previousElementSibling;i.type=i.type==='password'?'tex
 async function google(){
  try{sessionStorage.setItem('lm','google')}catch(e){}
  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});
- if(error)toast(error.message);
+ if(error)toast(terjemahkanErrorDB(error), 'error');
 }
 async function admLogin(){
  const email=$('#em').value.trim().toLowerCase(),password=$('#pw').value,er=$('#lerr'),btn=$('#lbtn');
@@ -974,7 +1039,7 @@ async function boot0(){
  catch(e){
   S.loading=false;
   const m=document.getElementById('main');
-  if(m)m.innerHTML=`<div class="info show" role="alert"><b>Data belum berhasil dimuat.</b> ${esc(friendlyErr(e))} <button type="button" class="btn sm" onclick="retryLoad(this)">Muat ulang data</button></div>`;
+  if(m)m.innerHTML=`<div class="info show" role="alert"><b>Data belum berhasil dimuat.</b> ${esc(terjemahkanErrorDB(e))} <button type="button" class="btn sm" onclick="retryLoad(this)">Muat ulang data</button></div>`;
   throw e;
  }
  finally{S.loading=false;clearTimeout(slowT)}
@@ -1167,9 +1232,9 @@ function myMk(){if(!me)return[];return me.peran==='dosen'?S.mk.filter(k=>k.dosen
 async function setStatus(aid,mid,st){
  const t=today(),r=S.pre.find(x=>x.anggota_id==aid&&x.mata_kuliah_id==mid&&x.tanggal==t);
  const q=r?sb.from('presensi').update({status:st}).eq('id',r.id):sb.from('presensi').insert({anggota_id:aid,mata_kuliah_id:mid,tanggal:t,masuk:nowW().timeStr,status:st,sumber:'manual'});
- const {error}=await q;if(error)return toast(error.message);toast('Status diperbarui');await load();draw();
+ const {error}=await q;if(error)return toast(terjemahkanErrorDB(error), 'error');toast('Status diperbarui');await load();draw();
 }
-async function setStatusId(id,st){const {error}=await sb.from('presensi').update({status:st}).eq('id',id);if(error)return toast(error.message);toast('Status diperbarui');await load();draw()}
+async function setStatusId(id,st){const {error}=await sb.from('presensi').update({status:st}).eq('id',id);if(error)return toast(terjemahkanErrorDB(error), 'error');toast('Status diperbarui');await load();draw()}
 const stSel=(id,cur)=>`<select onchange="setStatusId('${id}',this.value)" style="width:auto;margin:0">${STS.map(s=>`<option ${s==cur?'selected':''}>${s}</option>`).join('')}</select>`;
 const hasCard=a=>!!a.uid_kartu;
 
@@ -1520,7 +1585,7 @@ function riwView(){
 }
 
 /* ===== PENDAFTARAN & SINKRONISASI MANDIRI USER ===== */
-function friendlyErr(e){
+function terjemahkanErrorDB(e){
  const m=String((e&&e.message)||e||''),c=String((e&&e.code)||'');
  if(c==='23505'||/duplicate key|unique constraint/i.test(m))return /nim/i.test(m)?'NIM/NIDN ini sudah terdaftar pada akun lain. Periksa kembali nomornya, atau hubungi admin jika itu memang nomor Anda.':'Data ini sudah terdaftar. Periksa kembali isian Anda atau hubungi admin.';
  if(c==='42501'||/row-level security/i.test(m))return 'Perubahan ini ditolak sistem karena tidak sesuai hak akses akun Anda. Hubungi admin jika Anda merasa ini keliru.';
@@ -1554,8 +1619,8 @@ async function retryLoad(btn){
  try{await load();draw()}finally{if(btn&&btn.isConnected)done()}
 }
 function bootFail(e){
- if(document.getElementById('main')){toast('Gagal memuat data: '+friendlyErr(e));return}
- document.getElementById('app').innerHTML='<div class="boot" role="alert"><b>Gagal memuat data presensi</b><span class="mut">'+esc(friendlyErr(e))+'</span><button class="btn p" style="width:auto" onclick="location.reload()">Coba Lagi</button></div>';
+ if(document.getElementById('main')){toast('Gagal memuat data: '+terjemahkanErrorDB(e));return}
+ document.getElementById('app').innerHTML='<div class="boot" role="alert"><b>Gagal memuat data presensi</b><span class="mut">'+esc(terjemahkanErrorDB(e))+'</span><button class="btn p" style="width:auto" onclick="location.reload()">Coba Lagi</button></div>';
 }
 
 /* ===== PORTAL SAYA: HASIL SIMPAN & SINKRONISASI ===== */
@@ -1628,7 +1693,7 @@ async function simpanProfilMandiri(btn){
   pfRes=reloaded?buildPfRes():{kind:'warn',title:'Data tersimpan, tampilan belum diperbarui',detail:'Koneksi sempat terganggu saat memuat ulang. Muat ulang halaman untuk melihat status terbaru.',steps:[]};
   showPfRes();
  }catch(e){
-  pfRes={kind:'err',title:'Data belum tersimpan',detail:friendlyErr(e),steps:['Isian Anda masih ada di form. Periksa lalu tekan tombol simpan lagi.']};
+  pfRes={kind:'err',title:'Data belum tersimpan',detail:terjemahkanErrorDB(e),steps:['Isian Anda masih ada di form. Periksa lalu tekan tombol simpan lagi.']};
   showPfRes();
   toast('Data belum tersimpan.');
  }finally{
@@ -1676,7 +1741,7 @@ async function exportLogXls(btn){
   const slug=(activeProdi==='ALL'?'semua-prodi':activeProdi).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   XLSX.writeFile(wb,`log-presensi-${slug}-${today()}.xlsx`);
   toast(`${data.length} baris log diekspor.`+(S.pre.length>=1500?' Catatan: data yang dimuat dibatasi 1.500 log terbaru.':''));
- }catch(e){toast('Ekspor gagal: '+friendlyErr(e))}
+ }catch(e){toast('Ekspor gagal: '+terjemahkanErrorDB(e))}
  finally{exportLogXls.busy=0;if(btn&&btn.isConnected)done()}
 }
 function logRows(){
@@ -1735,7 +1800,7 @@ async function hubungkanTg(btn,mode){
   if(w)w.location.href=url;else window.open(url,'_blank');
   startTgPoll();
  }catch(e){
-  if(w)w.close();toast(e.message);
+  if(w)w.close();toast(terjemahkanErrorDB(e), 'error');
  }finally{
   if(btn)btn.disabled=false;
  }
@@ -1763,21 +1828,21 @@ async function tesTelegram(btn){
   const j=await res.json().catch(()=>({}));
   if(!res.ok||j.ok===false)throw new Error(j.error||'HTTP '+res.status);
   toast(j.message||'Pesan tes terkirim ke Telegram!');
- }catch(e){toast('Gagal tes Telegram: '+e.message)}
+ } catch(e){toast('Gagal tes Telegram: '+terjemahkanErrorDB(e), 'error')}
  finally{btn.disabled=false;btn.innerHTML=lbl}
 }
 async function putusTelegram(){
  const ok=await confirmDlg({title:'Putuskan Tautan Telegram',message:'Putuskan tautan notifikasi Telegram dari akun ini?',confirmText:'Putuskan',cancelText:'Batal',danger:true});
  if(!ok)return;
  const {error}=await sb.from('anggota').update({telegram_chat_id:null}).eq('id',me.id);
- if(error)return toast(error.message);
+ if(error)return toast(terjemahkanErrorDB(error), 'error');
  me.telegram_chat_id=null;toast('Tautan Telegram diputuskan');draw();
 }
 async function tautUlang(btn){
  const ok=await confirmDlg({title:'Tautkan Ulang Telegram',message:'Tautkan ulang ke akun Telegram lain? Tautan lama akan dilepas.',confirmText:'Tautkan Ulang',cancelText:'Batal',danger:true});
  if(!ok)return;
  const {error}=await sb.from('anggota').update({telegram_chat_id:null}).eq('id',me.id);
- if(error)return toast(error.message);
+ if(error)return toast(terjemahkanErrorDB(error), 'error');
  me.telegram_chat_id=null;draw();hubungkanTg(null);
 }
 async function kirimNotifManual(btn){
@@ -1790,12 +1855,12 @@ async function kirimNotifManual(btn){
   if(!res.ok||j.ok===false)throw new Error(j.error||'HTTP '+res.status);
   toast(`Antrean baru: ${j.antrean_baru} · Terkirim: ${j.terkirim} · Gagal: ${j.gagal}`);
   await load();draw();
- }catch(e){toast('Gagal memicu notifikasi: '+e.message)}
+} catch(e){toast('Gagal memicu notifikasi: '+terjemahkanErrorDB(e), 'error')}
  finally{btn.disabled=false;btn.innerHTML=lbl}
 }
 
 /* ===== REGISTRASI RFID & PENCOCOKAN MODE AUTO VS MANUAL USER ===== */
-async function mulaiAuto(){const {error}=await sb.from('sesi_registrasi').insert({});if(error)return toast(error.message);toast('Scan Kartu Otomatis aktif! Tempelkan kartu ke alat.');await load();draw()}
+async function mulaiAuto(){const {error}=await sb.from('sesi_registrasi').insert({});if(error)return toast(terjemahkanErrorDB(error), 'error');toast('Scan Kartu Otomatis aktif! Tempelkan kartu ke alat.');await load();draw()}
 async function mulaiTap(){
  const s=$('#rt');regTarget=s?s.value:regTarget;
  if(!regTarget)return toast('Pilih anggota terlebih dahulu');
@@ -1806,7 +1871,7 @@ async function mulaiTap(){
   if(nimVal)upd.nim=nimVal;
   if(klsVal)upd.kelas=klsVal;
   const r=await sb.from('anggota').update(upd).eq('id',regTarget);
-  if(r.error)return toast('Gagal menyimpan NIM/Kelas: '+r.error.message);
+  if(r.error)return toast(terjemahkanErrorDB(r.error), 'error');
  }
  await mulaiAuto();
 }
@@ -1830,7 +1895,7 @@ async function assignKartu(){
   };
   let res=await sb.from('anggota').update(upd).eq('id',id);
   if(res.error&&/tersinkronisasi|sumber_daftar|catatan_sinkronisasi/i.test(res.error.message)){delete upd.tersinkronisasi;delete upd.sumber_daftar;delete upd.catatan_sinkronisasi;res=await sb.from('anggota').update(upd).eq('id',id);}
-  if(res.error){toast(res.error.message);return}
+  if(res.error){toast(terjemahkanErrorDB(res.error), 'error');return}
   if(a.peran==='mahasiswa'&&a.prodi)await enrollProdiPackage(id,a.prodi);
   await sb.from('sesi_registrasi').update({selesai:true}).eq('id',S.sesi.id);
   sb.from('riwayat_kartu').insert({anggota_id:id,uid_kartu:uid}).then(()=>{},()=>{});
@@ -1918,7 +1983,7 @@ async function simpanAuto(lanjut){
   };
   let res=await sb.from('anggota').update(upd).eq('id',existingUser.id);
   if(res.error&&/tersinkronisasi|sumber_daftar|catatan_sinkronisasi/i.test(res.error.message)){delete upd.tersinkronisasi;delete upd.sumber_daftar;delete upd.catatan_sinkronisasi;res=await sb.from('anggota').update(upd).eq('id',existingUser.id);}
-  if(res.error)return toast(res.error.message);
+  if(res.error)return toast(terjemahkanErrorDB(res.error), 'error');
 
   if(peranVal==='mahasiswa')await enrollProdiPackage(existingUser.id,prodiVal);
   else if(peranVal==='dosen'){
@@ -1938,7 +2003,7 @@ async function simpanAuto(lanjut){
  }
 
  const {data,error}=await sb.rpc('simpan_mode_auto',{p_sesi_id:S.sesi.id,p_peran:peranVal,p_nama:namaVal,p_nim:nimVal,p_kelas:kelasVal,p_email:emailVal,p_no_wa:null,p_mk_ids:peranVal==='dosen'?dsnMks:[],p_lanjut:lanjut});
- if(error||data?.error)return toast(error?.message||data.error);
+ if(error||data?.error)return toast(terjemahkanErrorDB(error||new Error(data.error)), 'error');
  const metaUpd={prodi:prodiVal,tersinkronisasi:false,sumber_daftar:'admin',catatan_sinkronisasi:'Kartu terdaftar di Scan Kartu Otomatis; menunggu user login & mengisi data diri yang cocok'};
  const q=emailVal?sb.from('anggota').update(metaUpd).ilike('email',emailVal):sb.from('anggota').update(metaUpd).eq('uid_kartu',uid);
  await q.catch(()=>{});
@@ -2033,7 +2098,7 @@ async function mkSave(id){
  const v=$('#k6').value,prodiVal=$('#k0').value,p={prodi:prodiVal,kode:$('#k1').value.trim(),nama:$('#k2').value.trim(),hari:+$('#k3').value,mulai:$('#k4').value+':00',selesai:$('#k5').value+':00',toleransi_menit:v===''?15:+v,dosen_id:$('#k7').value||null,ruangan:$('#k8').value.trim()};
  let res=id?await sb.from('mata_kuliah').update(p).eq('id',id):await sb.from('mata_kuliah').insert(p);
  if(res.error&&/prodi/i.test(res.error.message)){delete p.prodi;res=id?await sb.from('mata_kuliah').update(p).eq('id',id):await sb.from('mata_kuliah').insert(p);}
- if(res.error)return toast(res.error.message);
+ if(res.error)return toast(terjemahkanErrorDB(res.error), 'error');
  await sb.rpc('terapkan_paket_semua_prodi',{p_prodi:prodiVal}).catch(()=>{});
  cls();toast('Mata kuliah disimpan & paket prodi diperbarui');await load();draw();
 }
@@ -2042,13 +2107,13 @@ async function simpanSeedMk(seedId){
  const p={kode:k.kode,nama:k.nama,hari:k.hari,mulai:k.mulai,selesai:k.selesai,toleransi_menit:k.toleransi_menit,ruangan:k.ruangan,prodi:k.prodi};
  let res=await sb.from('mata_kuliah').insert(p);
  if(res.error&&/prodi/i.test(res.error.message)){delete p.prodi;res=await sb.from('mata_kuliah').insert(p);}
- if(res.error)return toast(res.error.message);toast('Mata kuliah berhasil disimpan ke database');await load();draw();
+ if(res.error)return toast(terjemahkanErrorDB(res.error), 'error');toast('Mata kuliah berhasil disimpan ke database');await load();draw();
 }
 async function mkDel(id){
  const ok=await confirmDlg({title:'Hapus Mata Kuliah',message:'Hapus mata kuliah ini?',confirmText:'Hapus',cancelText:'Batal',danger:true});
  if(!ok)return;
  const {error}=await sb.from('mata_kuliah').delete().eq('id',id);
- if(error)return toast(error.message);
+ if(error)return toast(terjemahkanErrorDB(error), 'error');
  await load();draw();
 }
 
@@ -2086,12 +2151,12 @@ async function saveUsr(id){
  };
  let res=await sb.from('anggota').update(p).eq('id',id);
  if(res.error&&/prodi/i.test(res.error.message)){delete p.prodi;res=await sb.from('anggota').update(p).eq('id',id);}
- if(res.error)return toast(res.error.message);
+ if(res.error)return toast(terjemahkanErrorDB(res.error), 'error');
  if(peranVal==='mahasiswa')await enrollProdiPackage(id,prodiVal);
  cls();toast('Status akademik & paket mata kuliah prodi berhasil diterapkan');await load();draw();
 }
-async function togAktif(id,v){const {error}=await sb.from('anggota').update({aktif:v}).eq('id',id);if(error)return toast(error.message);await load();draw()}
-async function togNotif(v){const {error}=await sb.from('pengaturan').update({notif_aktif:v}).eq('id',true);if(error)return toast(error.message);toast('Pengaturan notifikasi diperbarui');await load();draw()}
+async function togAktif(id,v){const {error}=await sb.from('anggota').update({aktif:v}).eq('id',id);if(error)return toast(terjemahkanErrorDB(error), 'error');await load();draw()}
+async function togNotif(v){const {error}=await sb.from('pengaturan').update({notif_aktif:v}).eq('id',true);if(error)return toast(terjemahkanErrorDB(error), 'error');toast('Pengaturan notifikasi diperbarui');await load();draw()}
 
 /* ===== STATISTIK PRIBADI ===== */
 async function statLoad(){
@@ -2122,7 +2187,7 @@ async function exportXls(btn){
  A('Log_Presensi',S.pre.filter(r=>!ids||ids.includes(r.mata_kuliah_id)).map(r=>{const a=angMap.get(String(r.anggota_id))||{};return{Tanggal:r.tanggal,Nama:a.nama,NIM_NIDN:cleanNim(a.nim),Status_Akademik:PL[a.peran]||a.peran,Program_Studi:mkProdiById(r.mata_kuliah_id),Matkul:mkn(r.mata_kuliah_id),Masuk:hm(r.masuk),Pulang:hm(r.pulang),Kehadiran:r.status,Sumber:r.sumber}}));
  XLSX.writeFile(wb,'presensi-polnes-'+today()+'.xlsx');
  toast('Laporan Excel berhasil diunduh.');
- }catch(e){toast('Ekspor gagal: '+friendlyErr(e))}
+ }catch(e){toast('Ekspor gagal: '+terjemahkanErrorDB(e))}
  finally{exportXls.busy=0;if(btn&&btn.isConnected)done()}
 }
 
