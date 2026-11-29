@@ -27,10 +27,10 @@ export default async function handler(req, res) {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // 1. Validasi x-device-key dari ESP8266 vs DEVICE_KEY (perbandingan aman konstan waktu)
+  // 1. Validasi x-device-key dari ESP8266 vs DEVICE_KEY
   const kunci = req.headers['x-device-key'];
   if (!kunci) {
-    return teks(res, 401, 'AUTH||Kunci perangkat kosong (Header x-device-key tidak ditemukan)');
+    return teks(res, 401, 'AUTH||Kunci perangkat kosong');
   }
 
   const bufEnv = createHash('sha256').update(String(deviceKey)).digest();
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     return teks(res, 401, 'AUTH||Kunci perangkat tidak valid');
   }
 
-  // 2. Ambil perangkat aktif pertama dari database (untuk p_perangkat parameter RPC)
+  // 2. Ambil perangkat aktif pertama dari database
   const { data: perangkat, error: errPerangkat } = await supabase
     .from('perangkat')
     .select('id')
@@ -67,7 +67,7 @@ export default async function handler(req, res) {
     }
   }
 
-  // 4. Heartbeat (PING) atau Proses UID
+  // 4. Heartbeat (PING)
   const uid = String(body?.uid ?? '').trim().toUpperCase();
   if (body?.ping === true || !uid) {
     await supabase
@@ -88,8 +88,9 @@ export default async function handler(req, res) {
   });
 
   if (error) {
-    console.error('Gagal memproses tap:', error.message);
-    return teks(res, 500, 'ERROR||Gagal memproses');
+    console.error('Gagal memproses tap:', error.message, error.details, error.hint, error.code);
+    // Return the actual error message for debugging
+    return teks(res, 500, 'ERROR||Gagal memproses: ' + (error.message || 'unknown error'));
   }
 
   return teks(res, 200, data);
