@@ -873,18 +873,6 @@ function skelPage(){
  return `<div class="skel-wrap" role="status" aria-live="polite" aria-busy="true"><span class="sr-only" style="position:absolute;left:-9999px">Memuat data…</span>${head}${body}<div class="skel-note mut"><span class="spin" aria-hidden="true"></span><span id="skelslow">Memuat data…</span></div></div>`;
 }
 
-/* ===== STATUS SINKRONISASI DALAM BAHASA MANUSIA (menggantikan TRUE/FALSE di sisi mahasiswa) ===== */
-function syncInfo(a){
- const syn=isSynced(a),nim=cleanNim(a.nim),kartu=hasCard(a);
- if(syn)return{k:'ok',label:'Terverifikasi',short:'Terverifikasi',detail:'Kartu RFID dan data diri Anda sudah cocok. Presensi di alat akan diterima.'};
- if(!nim||!a.prodi)return{k:'no',label:'Lengkapi data diri',short:'Belum lengkap',detail:'Isi Nama Asli, Program Studi, dan NIM/NIDN agar bisa diverifikasi. Selama belum terverifikasi, presensi di alat akan ditolak.'};
- if(!kartu)return{k:'wait',label:'Menunggu verifikasi admin',short:'Menunggu verifikasi admin',detail:'Data diri Anda sudah tersimpan, tetapi kartu RFID belum didaftarkan admin. Selama belum terverifikasi, presensi di alat akan ditolak.'};
- return{k:'wait',label:'Data belum cocok',short:'Data belum cocok',detail:'Kartu sudah terdaftar, namun sebagian data diri berbeda dari yang dicatat admin. Selama belum terverifikasi, presensi di alat akan ditolak.'};
-}
-/* catatan_sinkronisasi disimpan di DB dengan kata TRUE/FALSE; tampilkan versi manusiawi tanpa mengubah data */
-const renameCatatan=t=>String(t||'').replace(/Portal Saya/g,'Portal').replace(/Mode Auto/g,'Scan Kartu Otomatis').replace(/Data Manual User/g,'Data Diri').replace(/data manual user/g,'data diri user').replace(/ manual user "/g,' di data diri "').replace(/Data Manual/g,'Data Diri').replace(/data manual/g,'data diri');
-const humanCatatan=t=>renameCatatan(t).replace(/Tersinkronisasi TRUE/gi,'Terverifikasi').replace(/Belum sinkron \(FALSE\)/gi,'Belum terverifikasi').replace(/\bFALSE\b/g,'belum terverifikasi').replace(/\bTRUE\b/g,'terverifikasi');
-
 /* ===== FLAG TUR SELESAI (per akun, bertahan lintas sesi/login ulang) ===== */
 const tourKey=()=>me?'tur_selesai:'+(me.auth_user_id||me.id):'';
 let turMeta=false;
