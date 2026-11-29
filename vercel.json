@@ -1,1 +1,7 @@
-{"functions":{"api/kirim-wa.js":{"maxDuration":60},"api/telegram-webhook.js":{"maxDuration":15}}}
+{
+  "functions": {
+    "api/kirim-wa.js": { "maxDuration": 60 },
+    "api/telegram-webhook.js": { "maxDuration": 15 },
+    "api/tap.js": { "maxDuration": 10 }
+  }
+}

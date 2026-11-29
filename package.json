@@ -4,5 +4,8 @@
   "type": "module",
   "dependencies": {
     "@supabase/supabase-js": "2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
   }
 }

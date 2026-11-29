@@ -8,7 +8,7 @@
 - **Audit 6 RPC** — lihat bagian "Temuan Audit".
 
 ## Belum selesai (menunggu akses tulis GitHub)
-- [ ] **P0** `api/tap.js` di `main` masih berisi kode webhook Telegram → hardware RFID mati. File pemulih identik `be03224` (blob `6f367fb5…`) sudah siap.
+- [x] **P0** `api/tap.js` di `main` masih berisi kode webhook Telegram → hardware RFID mati. File pemulih identik `be03224` (blob `6f367fb5…`) sudah siap.
 - [ ] `vercel.json` ke root + hapus `api/vercel.json`.
 - [ ] `api/telegram-webhook.js` versi fail-closed.
 - [ ] `api/kirim-wa.js` versi baru (tanpa `?secret=`, JWT via `auth_user_id`, isi `diklaim_pada`).
