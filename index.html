@@ -773,6 +773,7 @@ const PL={mahasiswa:'Mahasiswa',dosen:'Dosen',admin:'Admin'};
 const isDummyNim=n=>/^99\d{10}$/.test(String(n||'').trim());
 const cleanNim=n=>{const s=String(n||'').trim();return(!s||isDummyNim(s))?'':s};
 const mask=n=>{n=cleanNim(n);if(!n)return'Belum ada NIM';return n.length>5?n.slice(0,3)+'•'.repeat(n.length-5)+n.slice(-2):n};
+const maskNim=n=>{const stf=me&&(me.peran==='admin'||me.peran==='dosen');if(stf)return cleanNim(n)||'Belum ada NIM';return n===undefined?'•••••••••':mask(n)};
 const _WD={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
 
 /* ===== HELPER: DIALOG KONFIRMASI KUSTOM (menggantikan window.confirm/alert) ===== */
@@ -1240,7 +1241,7 @@ const hasCard=a=>!!a.uid_kartu;
 /* ===== KOMPONEN DASHBOARD SPLIT-SCREEN ===== */
 const tapRow=x=>{
  const a=S.ang.find(z=>z.id==x.anggota_id)||{};
- return `<div class="tap"><span class="av" style="width:32px;height:32px;font-size:12px">${esc(initials(a.nama))}</span><div class="nm"><b>${esc(a.nama||'Pengguna')}</b><small>${esc(cleanNim(a.nim)||'Belum ada NIM')} · ${esc(mkn(x.mata_kuliah_id))}</small></div><span class="tm">${hms(x.pulang||x.masuk)}</span>${bd(x.status)}</div>`;
+ return `<div class="tap"><span class="av" style="width:32px;height:32px;font-size:12px">${esc(initials(a.nama))}</span><div class="nm"><b>${esc(a.nama||'Pengguna')}</b><small>${esc(maskNim(a.nim))} · ${esc(mkn(x.mata_kuliah_id))}</small></div><span class="tm">${hms(x.pulang||x.masuk)}</span>${bd(x.status)}</div>`;
 };
 let lastSpotlightId=null;
 const spotIdle=()=>`<div class="card spot"><h3 class="sec-h">${ico('pulse',16)} Live Tap Spotlight</h3><div class="spot-idle"><span class="idle-dot" aria-hidden="true"></span><div><b style="font-size:17px">Siap Menerima Tap</b><div class="mut">Tempelkan kartu RFID pada pembaca…</div></div></div></div>`;
@@ -1249,8 +1250,8 @@ const spotCard=x=>{
  const c=st=='Hadir'?'ok':st=='Terlambat'?'lt':(st=='Izin'||st=='Sakit')?'':'er';
  const isNew=lastSpotlightId!==null&&lastSpotlightId!==String(x.id);
  lastSpotlightId=String(x.id);
- return `<div class="card spot ${isNew?'pulse':''}"><div class="row" style="margin-bottom:12px"><h3 class="sec-h" style="margin:0">${ico('pulse',16)} Live Tap Spotlight</h3></div>
- <div class="spot-main"><span class="spot-av">${esc(initials(a.nama))}</span><div class="spot-id"><div class="spot-nm">${esc(a.nama||'Pengguna')}</div><div class="spot-sub">${roleBadge(a.peran)} <span class="mono mut">${esc(cleanNim(a.nim)||'Belum ada NIM')}</span></div><div class="spot-mk">${esc(mkn(x.mata_kuliah_id))}</div><div class="spot-type">${x.pulang?'Pulang':'Datang / Masuk'}</div></div></div>
+ return `<div class="card spot ${isNew?'pulse':''}"><div class="row" style="margin-bottom:12px"><h3 class="sec-h" style="margin:0">${ico('pulse',16)} Live Tap Spotlight</h3><span class="mut">${me?'':'Pengunjung · '}NIM disamarkan</span></div>
+ <div class="spot-main"><span class="spot-av">${esc(initials(a.nama))}</span><div class="spot-id"><div class="spot-nm">${esc(a.nama||'Pengguna')}</div><div class="spot-sub">${roleBadge(a.peran)} <span class="mono mut">${esc(maskNim(a.nim))}</span></div><div class="spot-mk">${esc(mkn(x.mata_kuliah_id))}</div><div class="spot-type">${x.pulang?'Pulang':'Datang / Masuk'}</div></div></div>
  <div class="spot-foot"><span class="spot-tm mono">${hms(x.pulang||x.masuk)} <small style="font-size:.4em">WITA</small></span><span class="spot-st ${c}">${esc(st.toUpperCase())}</span></div></div>`;
 };
 function nextKelas(list){
@@ -1531,7 +1532,7 @@ function riwDsnRows(D){
    return `<tr><td colspan="5" class="emp" data-label=""><div class="skel-wrap" role="status" aria-live="polite" aria-busy="true">${Array.from({length:3},()=>skelCard()).join('')}</div></td></tr>`;
  }
  if(!D.dsn.length)return emptyRow(5,'userCheck','Belum ada dosen terdaftar','Mata kuliah ini belum memiliki dosen pengampu.');
- return D.dsn.map(d=>`<tr><td class="ttl" data-label="Nama Dosen"><b>${esc(d.a.nama||'-')}</b>${d.pengampu?' <span class="b lt">Pengampu</span>':''}${me&&d.a.id==me.id?' <span class="b ok">Saya</span>':''}</td><td class="mono" data-label="NIDN / NIP">${esc(cleanNim(d.a.nim)||'Belum ada NIM')}</td><td data-label="Datang">${d.r?(hm(d.r.masuk)||'—'):'—'}</td><td data-label="Pulang">${d.r?(hm(d.r.pulang)||'—'):'—'}</td><td data-label="Kehadiran">${bd(d.st)}</td></tr>`).join('');
+ return D.dsn.map(d=>`<tr><td class="ttl" data-label="Nama Dosen"><b>${esc(d.a.nama||'-')}</b>${d.pengampu?' <span class="b lt">Pengampu</span>':''}${me&&d.a.id==me.id?' <span class="b ok">Saya</span>':''}</td><td class="mono" data-label="NIDN / NIP">${esc(maskNim(d.a.nim))}</td><td data-label="Datang">${d.r?(hm(d.r.masuk)||'—'):'—'}</td><td data-label="Pulang">${d.r?(hm(d.r.pulang)||'—'):'—'}</td><td data-label="Kehadiran">${bd(d.st)}</td></tr>`).join('');
 }
 function riwMhsRows(D){
  if(S.loading){
@@ -1542,7 +1543,7 @@ function riwMhsRows(D){
  return L.map((m,i)=>{
   const a=m.a,mine=me&&a.id==me.id;
   const rk=riwF==='early'?`<span class="rk${i<3?' top':''}">#${i+1}${i===0?' Paling Awal':''}</span>`:'';
-  return `<tr><td data-label="No. Absen"><span class="absn">${esc(m.ab||'-')}</span></td><td class="ttl" data-label="Nama Mahasiswa"><b>${esc(a.nama||'-')}</b>${mine?' <span class="b ok">Saya</span>':''}${rk}</td><td class="mono" data-label="NIM">${esc(cleanNim(a.nim)||'Belum ada NIM')}</td><td data-label="Datang">${m.r?(hm(m.r.masuk)||'—'):'—'}</td><td data-label="Pulang">${m.r?(hm(m.r.pulang)||'—'):'—'}</td><td data-label="Kehadiran">${bd(m.st)}</td></tr>`;
+  return `<tr><td data-label="No. Absen"><span class="absn">${esc(m.ab||'-')}</span></td><td class="ttl" data-label="Nama Mahasiswa"><b>${esc(a.nama||'-')}</b>${mine?' <span class="b ok">Saya</span>':''}${rk}</td><td class="mono" data-label="NIM">${esc(maskNim(a.nim))}</td><td data-label="Datang">${m.r?(hm(m.r.masuk)||'—'):'—'}</td><td data-label="Pulang">${m.r?(hm(m.r.pulang)||'—'):'—'}</td><td data-label="Kehadiran">${bd(m.st)}</td></tr>`;
  }).join('');
 }
 function riwBody(D,k){
