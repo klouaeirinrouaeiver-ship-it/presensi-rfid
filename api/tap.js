@@ -81,7 +81,37 @@ export default async function handler(req, res) {
     return teks(res, 400, 'ERROR||UID tidak valid');
   }
 
-  // 5. Jalankan RPC proses_tap
+  // 5. CEK APAKAH ADA SESI REGISTRASI AKTIF (untuk web Registrasi RFID)
+  const nowWita = new Date().toISOString();
+  const { data: sesiAktif, error: errSesi } = await supabase
+    .from('sesi_registrasi')
+    .select('id, uid_tertangkap, selesai, kedaluwarsa')
+    .eq('selesai', false)
+    .gt('kedaluwarsa', nowWita)
+    .maybeSingle();
+
+  if (errSesi) {
+    console.error('Gagal cek sesi registrasi:', errSesi.message);
+    return teks(res, 500, 'ERROR||Server bermasalah');
+  }
+
+  if (sesiAktif && !sesiAktif.uid_tertangkap) {
+    // Ada sesi registrasi aktif dan belum ada UID yang ditangkap → simpan UID ke sini
+    const { error: updErr } = await supabase
+      .from('sesi_registrasi')
+      .update({ uid_tertangkap: uid })
+      .eq('id', sesiAktif.id);
+
+    if (updErr) {
+      console.error('Gagal simpan UID ke sesi registrasi:', updErr.message);
+      return teks(res, 500, 'ERROR||Gagal simpan kartu ke sesi');
+    }
+
+    // Kembalikan sukses untuk web registrasi
+    return teks(res, 200, 'OK|KARTU TERDAFTAR|UID ' + uid);
+  }
+
+  // 6. Tidak ada sesi registrasi aktif → jalankan proses_tap untuk absensi biasa
   const { data, error } = await supabase.rpc('proses_tap', {
     p_uid: uid,
     p_perangkat: perangkat.id,
@@ -89,7 +119,6 @@ export default async function handler(req, res) {
 
   if (error) {
     console.error('Gagal memproses tap:', error.message, error.details, error.hint, error.code);
-    // Return the actual error message for debugging
     return teks(res, 500, 'ERROR||Gagal memproses: ' + (error.message || 'unknown error'));
   }
 
