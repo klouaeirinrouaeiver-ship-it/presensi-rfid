@@ -1,13 +1,13 @@
 /**
  * Service Worker — Presensi RFID Polnes
  * Strategi:
- *  - Network-First: HTML dokumen, API (Supabase REST / api/*)
+ *  - Network-First dengan timeout: HTML dokumen, API (Supabase REST / api/*)
  *  - Cache-First: Aset statis lokal (logo, kampus, gambar MK) + CDN (Supabase JS, SheetJS, Google Fonts)
+ *  - BYPASS: Request auth Supabase (token refresh, session) dilewati ke browser native
  */
 
-const CACHE_NAME = 'presensi-rfid-v1';
+const CACHE_NAME = 'presensi-rfid-v2'; // bump version agar SW lama ter-update
 const STATIC_ASSETS = [
-  './index.html',
   './logo-polnes.png',
   './kampus.jpg',
   './mikroprosesor.jpg',
@@ -48,6 +48,17 @@ function isApiRequest(url) {
   }
 }
 
+// Helper: apakah request ke endpoint auth Supabase (harus bypass SW)
+function isSupabaseAuthRequest(url) {
+  try {
+    const u = new URL(url);
+    return u.origin === 'https://muwlrysxpuygrinrnere.supabase.co' &&
+           u.pathname.startsWith('/auth/v1/');
+  } catch {
+    return false;
+  }
+}
+
 // Helper: apakah URL termasuk CDN yang diizinkan untuk Cache-First
 function isCdnRequest(url) {
   try {
@@ -68,7 +79,7 @@ function isLocalStaticAsset(url) {
   }
 }
 
-// Install: pre-cache aset statis penting
+// Install: pre-cache aset statis penting (TANPA index.html)
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS))
@@ -93,13 +104,18 @@ self.addEventListener('fetch', event => {
   // Hanya handle GET
   if (request.method !== 'GET') return;
 
-  // 1) HTML navigasi / dokumen → Network-First (fallback ke cache offline page)
+  // 0) BYPASS: Supabase auth endpoints (session, token refresh, dll) — biarkan browser native handle
+  if (isSupabaseAuthRequest(url)) {
+    return; // tidak event.respondWith → browser lanjut ke jaringan langsung
+  }
+
+  // 1) HTML navigasi / dokumen → Network-First dengan timeout (fallback ke cache offline page)
   if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(networkFirstHtml(request));
     return;
   }
 
-  // 2) API / Supabase REST → Network-First
+  // 2) API / Supabase REST → Network-First dengan timeout
   if (isApiRequest(url)) {
     event.respondWith(networkFirstApi(request));
     return;
@@ -121,11 +137,20 @@ self.addEventListener('fetch', event => {
   event.respondWith(networkFirst(request));
 });
 
+const FETCH_TIMEOUT_MS = 8000; // 8 detik timeout jaringan
+
+function fetchWithTimeout(request, timeoutMs = FETCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(request, { signal: controller.signal })
+    .finally(() => clearTimeout(id));
+}
+
 /** Network-First untuk HTML (dengan fallback offline) */
 async function networkFirstHtml(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const response = await fetch(request);
+    const response = await fetchWithTimeout(request);
     if (response.ok) {
       cache.put(request, response.clone());
     }
@@ -152,7 +177,7 @@ h1{color:#10B981}</style></head>
 async function networkFirstApi(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const response = await fetch(request);
+    const response = await fetchWithTimeout(request);
     if (response.ok) {
       cache.put(request, response.clone());
     }
@@ -171,13 +196,13 @@ async function cacheFirst(request) {
   const cached = await cache.match(request);
   if (cached) {
     // Stale-while-revalidate di background
-    fetch(request).then(resp => {
+    fetchWithTimeout(request).then(resp => {
       if (resp.ok) cache.put(request, resp.clone());
     }).catch(() => {});
     return cached;
   }
   try {
-    const response = await fetch(request);
+    const response = await fetchWithTimeout(request);
     if (response.ok) {
       cache.put(request, response.clone());
     }
@@ -191,7 +216,7 @@ async function cacheFirst(request) {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const response = await fetch(request);
+    const response = await fetchWithTimeout(request);
     if (response.ok) {
       cache.put(request, response.clone());
     }

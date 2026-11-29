@@ -8,7 +8,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Presensi RFID Polnes">
-<link rel="manifest" href="./manifest.json">
 <title>Presensi RFID Polnes</title>
 <link rel="icon" href="./logo-polnes.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2330,9 +2329,11 @@ function syncNavW(){
 sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&!me)boot().catch(bootFail)});
 boot().catch(bootFail);
 
-/* ===== SERVICE WORKER REGISTRATION ===== */
+/* ===== SERVICE WORKER CLEANUP (Nonaktifkan PWA/Offline) ===== */
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').catch(console.error);
+  navigator.serviceWorker.getRegistrations().then(regs => {
+    for(const r of regs) r.unregister();
+  });
 }
 </script>
 </body>
