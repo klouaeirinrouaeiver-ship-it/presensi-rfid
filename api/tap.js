@@ -4,6 +4,27 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 const teks = (res, status, isi) =>
   res.status(status).setHeader('Content-Type', 'text/plain; charset=utf-8').send(isi);
 
+// LCD 16x2 pada firmware ESP8266: maksimal 16 karakter per baris.
+const LEBAR_LCD = 16;
+
+// Jam saat ini (WITA) untuk layar standby LCD, format HH:MM
+const jamWita = () =>
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Makassar',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date());
+
+// Pastikan respon RPC selalu berformat KODE|Baris1|Baris2 dengan tiap baris <= 16 karakter.
+const rapikanRespon = (mentah) => {
+  const bagian = String(mentah ?? '').replace(/[\r\n]+/g, ' ').split('|');
+  const kode = (bagian[0] || 'OK').trim().toUpperCase();
+  const baris1 = (bagian[1] ?? '').trim().slice(0, LEBAR_LCD);
+  const baris2 = bagian.slice(2).join('|').trim().slice(0, LEBAR_LCD);
+  return `${kode}|${baris1}|${baris2}`;
+};
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -92,7 +113,8 @@ export default async function handler(req, res) {
       .from('perangkat')
       .update({ terakhir_terlihat: new Date().toISOString() })
       .eq('id', perangkat.id);
-    return teks(res, 200, 'PONG||Perangkat||Online');
+    // Layar standby LCD: "Saat ini HH:MM" + "Scan Kartu Sini!" (masing-masing <= 16 karakter)
+    return teks(res, 200, `PONG|Saat ini ${jamWita()}|Scan Kartu Sini!`);
   }
 
   // Validasi format UID (hex 8 sampai 14 karakter)
@@ -100,7 +122,9 @@ export default async function handler(req, res) {
     return teks(res, 400, 'ERROR||Format UID tidak valid');
   }
 
-  // 5. Jalankan RPC proses_tap di database Supabase
+  // 5. Jalankan RPC proses_tap di database Supabase.
+  //    Logika jadwal, validasi prodi, Lebih Awal/Tepat Waktu/Terlambat dan teks LCD ada di
+  //    fungsi SQL public.proses_tap.
   const { data, error } = await supabase.rpc('proses_tap', {
     p_uid: uid,
     p_perangkat: perangkat.id,
@@ -111,7 +135,7 @@ export default async function handler(req, res) {
     return teks(res, 500, 'ERROR||Gagal memproses tap kartu');
   }
 
-  // Respon standar untuk ESP8266 (misal: "HADIR|Nama Mahasiswa|Matakuliah")
+  // Respon standar untuk ESP8266: KODE|Baris1|Baris2 (tiap baris maks. 16 karakter)
   const hasilRespon = typeof data === 'string' ? data : (data?.reply || 'OK||Tap Berhasil');
-  return teks(res, 200, hasilRespon);
+  return teks(res, 200, rapikanRespon(hasilRespon));
 }
