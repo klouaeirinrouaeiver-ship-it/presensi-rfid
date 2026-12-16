@@ -64,7 +64,10 @@ async function load() {
   });
   const keys = Object.keys(req);
   const res = await Promise.all(Object.values(req));
-  res.forEach((r, i) => { if (r.error) console.warn(keys[i], r.error.message); else D[keys[i]] = r.data; });
+  res.forEach((r, i) => { if (!r.error) { D[keys[i]] = r.data; failed.delete(keys[i]); return; }
+    console.warn(keys[i], r.error.message);
+    if (!failed.has(keys[i])) { failed.add(keys[i]); toast(`Sebagian data gagal dimuat (${keys[i]}). Dicoba lagi otomatis.`, true); }
+  });
   me = D.me || me;
   if (me.role !== 'admin') role = MENU[me.role] ? me.role : 'mahasiswa';
   try { localStorage.setItem('snap', JSON.stringify({ me, kartu: D.kartu, prodi: D.prodi })); } catch {}
@@ -85,48 +88,20 @@ const myCourses = () => role === 'admin' ? D.matkul : D.matkul.filter(m => me.ro
 const statusSelect = (r, list) => `<select class="input" data-status="${esc(r.anggota_id)}|${esc(r.matkul_id)}|${esc(r.tanggal)}" aria-label="Ubah status"><option value="">Ubah status</option>${opts(list.map(s => [s, s.replace('_', ' ')]))}</select>`;
 
 const views = {
-  Dashboard() {
-    const day = new Date().getDay() || 7;
-    const next = myCourses().filter(m => m.hari === day);
-    let rows = [...D.ringkas].reverse();
-    if (role === 'mahasiswa') rows = rows.filter(r => me.role === 'admin' ? r.role === 'mahasiswa' : r.anggota_id === me.id);
-    const hero = `<section class="hero"><div><h1>Halo, ${esc(me.nama)}</h1><p>${next.length ? 'Jadwal hari ini: ' + next.map(m => `${esc(m.nama_matkul)} (${jam(m.jam_mulai).slice(0, 5)})`).join(', ') : 'Tidak ada jadwal kuliah hari ini.'}</p></div><img src="/kampus.jpg" alt="Kampus Polnes"></section>`;
-    const body = rows.map(r => `<tr><td>${esc(r.tanggal)}</td><td>${esc(r.nama)}</td><td class="mono">${esc(r.nim_nidn)}</td><td>${esc(r.nama_matkul)}</td><td>${tag(r.status)}</td>${role === 'dosen' ? `<td>${r.anggota_id === me.id || r.role === 'dosen' ? '-' : statusSelect(r, ['IZIN', 'SAKIT', 'ALPHA'])}</td>` : ''}</tr>`);
-    return hero + card('Kehadiran hari ini dan kemarin', table(['Tanggal', 'Nama', 'NIM/NIDN', 'Mata kuliah', 'Status', ...(role === 'dosen' ? ['Aksi'] : [])], body));
-  },
-  'Portal Saya'() {
-    const admin = me.role === 'admin';
-    const cards = D.kartu.filter(k => k.anggota_id === me.id);
-    const filled = !!(me.nama && (admin || (me.nim_nidn && me.prodi_id && (me.role === 'dosen' || me.kelas))));
-    const check = [['Masuk dengan Google', true], ['Profil lengkap', filled], ['Diverifikasi admin', me.status_verifikasi === 'VERIFIED'], ['Kartu RFID terdaftar', cards.length > 0]];
-    const ktm = `<section class="card ktm"><img src="/logo-polnes.png" alt="Logo Polnes"><div><h2>${esc(me.nama)}</h2><p class="mono">${admin ? esc(me.email) : esc(me.nim_nidn || 'NIM/NIDN belum diisi')}</p><p>Role: ${esc(me.role)}${admin ? '' : `, ${esc(find('prodi', me.prodi_id)?.kode_prodi || '-')} ${esc(me.kelas)}`}</p><p>Status Akses: ${esc(me.status_verifikasi)}</p><p class="mono">${cards.map(k => esc(k.uid_kartu)).join(', ')}</p></div></section>`;
-    const todo = card('Checklist aktivasi', check.map(([t, ok]) => `<p>${ok ? '✅' : '⬜'} ${t}</p>`).join(''));
-    const form = card('Profil', `<form id="profil">${field('nama', 'Nama lengkap', me.nama)}${admin ? '' : field('nim_nidn', 'NIM/NIDN', me.nim_nidn) + field('prodi_id', 'Program studi', me.prodi_id, '', prodiOpts()) + (me.role === 'mahasiswa' ? field('kelas', 'Kelas', me.kelas, '', kelasOpts) : '')}<button class="btn">Simpan profil</button></form>`);
-    return `<div class="grid2">${ktm}${todo}</div>${form}`;
-  },
   'Mata Kuliah'() {
     const admin = role === 'admin';
     let html = card('Mata kuliah', (admin ? `<div class="row">${btn('matkul', 'Tambah mata kuliah')}${btn('paket', 'Terapkan Paket 7 Matkul', '', 'ghost')}</div>` : '') + courses(myCourses(), admin));
     if (admin) html += `<div class="grid2">${[['prodi', 'Program studi', 'kode_prodi', 'nama_prodi'], ['ruangan', 'Ruangan', 'kode_ruangan', 'nama_ruangan']].map(([t, title, k, n]) => card(title, `<div class="row">${btn(t, 'Tambah')}</div>` + table(['Kode', 'Nama', 'Aksi'], D[t].map(x => `<tr><td>${esc(x[k])}</td><td>${esc(x[n])}</td><td>${btn(t, 'Ubah', x.id, 'ghost')} ${btn('del', 'Hapus', t + ':' + x.id, 'danger')}</td></tr>`)))).join('')}</div>`;
     return html;
   },
-  Anggota() {
-    return card('Anggota', `<div class="row"><input id="search" class="input" placeholder="Cari nama, NIM, email"><select id="filter" class="input" aria-label="Filter role">${opts([['', 'Semua role'], ['mahasiswa', 'Mahasiswa'], ['dosen', 'Dosen'], ['admin', 'Admin']])}</select></div>` + table(['Nama', 'NIM/NIDN', 'Role', 'Kelas', 'Status Akses', 'Aksi'], D.anggota.map(a => `<tr data-role="${esc(a.role)}" data-find="${esc(`${a.nama} ${a.nim_nidn || ''} ${a.email}`.toLowerCase())}"><td>${esc(a.nama)}<br><small>${esc(a.email)}</small></td><td class="mono">${esc(a.nim_nidn || '-')}</td><td>${esc(a.role)}</td><td>${esc(a.kelas || '-')}</td><td>${tag(a.status_verifikasi)}</td><td>${btn('anggota', 'Ubah', a.id, 'ghost')} ${a.id === me.id ? '' : btn('fake', 'Hapus', a.id, 'danger')}</td></tr>`)));
-  },
-  'Registrasi RFID'() {
-    const s = D.set || {};
-    const people = D.anggota.map(a => [a.id, `${a.nama} (${a.role})`]);
-    const free = D.kartu.filter(k => !k.anggota_id);
-    return `<p class="card">Mode pemindai saat ini: <strong>${esc(s.mode_scan)}</strong>${s.target_anggota_id ? ` untuk ${esc(find('anggota', s.target_anggota_id)?.nama)}` : ''}</p><div class="grid2">${card('Cara 1: pilih anggota lalu tap', `<div class="row"><select id="target" class="input">${opts(people, s.target_anggota_id)}</select>${btn('mode', 'Mulai', 'REGISTER_TARGET')}</div>`)}${card('Cara 2: tap dulu, pasangkan nanti', `<div class="row">${btn('mode', 'Mulai', 'REGISTER_BEBAS')}${btn('mode', 'Kembali ke presensi', 'PRESENSI', 'ghost')}</div>`)}</div>` + card('Kartu belum bertuan', table(['UID', 'Aksi'], free.map(k => `<tr><td class="mono">${esc(k.uid_kartu)}</td><td>${btn('pair', 'Pasangkan', k.id)} ${btn('del', 'Hapus', 'kartu_rfid:' + k.id, 'danger')}</td></tr>`)));
-  },
-  'Log Presensi'() {
-    return card('Log presensi', `<div class="row">${btn('alpha', 'Sinkronkan alpha')}</div>` + table(['Tanggal', 'Nama', 'Mata kuliah', 'Masuk', 'Pulang', 'Status', 'Aksi'], (D.log || []).map(r => `<tr><td>${esc(r.tanggal)}</td><td>${esc(find('anggota', r.anggota_id)?.nama)}</td><td>${esc(find('matkul', r.matkul_id)?.nama_matkul)}</td><td class="mono">${jam(r.waktu_masuk)}</td><td class="mono">${jam(r.waktu_pulang)}</td><td>${tag(r.status)}</td><td>${statusSelect(r, STATUS)}</td></tr>`)));
-  }
 };
 
 function filterRows() {
   document.querySelectorAll('tr[data-find]').forEach(tr => tr.hidden = !tr.dataset.find.includes(q) || (fRole && tr.dataset.role !== fRole));
 }
+
+const setHTML = (el, html) => { if (el.dataset.html !== html) el.innerHTML = el.dataset.html = html; };
+const failed = new Set();
 
 function render(force) {
   if (!MENU[role].includes(page)) page = 'Dashboard';
@@ -134,9 +109,9 @@ function render(force) {
   const nav = $('#nav');
   if (nav.dataset.role !== role) { nav.dataset.role = role; nav.innerHTML = '<span class="pill"></span>' + menu; }
   nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.page === page));
-  $('#bottom').innerHTML = MENU[role].slice(0, 4).map(p => `<button data-page="${p}" class="${p === page ? 'on' : ''}">${p}</button>`).join('');
+  setHTML($('#bottom'), MENU[role].slice(0, 4).map(p => `<button data-page="${p}" class="${p === page ? 'on' : ''}">${p}</button>`).join(''));
   movePill();
-  $('#drawer').innerHTML = menu + '<button data-act="logout">Keluar</button>';
+  setHTML($('#drawer'), menu + '<button data-act="logout">Keluar</button>');
   const html = views[page]();
   if (!force && html === last) return;
   const main = $('#main'), fresh = shownPage !== page;
@@ -162,18 +137,6 @@ const actions = {
   },
   async fake(id) {
     if (await modal('Hapus anggota palsu?', `<p>${esc(find('anggota', id)?.nama)} akan dihapus.</p>`, 'Hapus')) await run(db.rpc('hapus_anggota_palsu', { p_anggota_id: id }), 'Anggota dihapus');
-  },
-  async paket() {
-    const v = await modal('Terapkan Paket 7 Matkul', field('p', 'Program studi', '', '', prodiOpts()) + field('k', 'Kelas', 'A', '', kelasOpts), 'Terapkan');
-    if (v) await run(db.rpc('terapkan_paket_matkul', { p_prodi_id: +v.p, p_kelas: v.k }), 'Paket diterapkan');
-  },
-  async mode(mode) {
-    const target = mode === 'REGISTER_TARGET' ? $('#target').value : null;
-    await run(db.from('pengaturan_sistem').update({ mode_scan: mode, target_anggota_id: target }).eq('id', 1), 'Mode pemindai diubah');
-  },
-  async pair(id) {
-    const v = await modal('Pasangkan kartu', field('a', 'Anggota', '', '', D.anggota.map(a => [a.id, a.nama])), 'Pasangkan');
-    if (v) await run(db.from('kartu_rfid').update({ anggota_id: v.a }).eq('id', id), 'Kartu dipasangkan');
   },
   async anggota(id) {
     const a = find('anggota', id);
@@ -376,7 +339,8 @@ actions.dual = v => { dual = v; render(); };
 
 function motion() {
   setInterval(tick, 1000);
-  addEventListener('resize', movePill);
+  new ResizeObserver(movePill).observe($('#nav'));
+  $('#nav').addEventListener('click', () => requestAnimationFrame(movePill));
   document.fonts.ready.then(movePill);
   $('#main').addEventListener('pointermove', e => {
     const scene = e.target.closest('.scene');
@@ -496,6 +460,10 @@ const choose = i => { const h = hits[i]; if (h) { $('#palette').close(); documen
 const baseRender = render;
 render = force => {
   baseRender(force);
+  document.querySelectorAll('#main table').forEach(t => {
+    const heads = [...t.querySelectorAll('th')].map(th => th.textContent);
+    t.querySelectorAll('tbody tr').forEach(tr => [...tr.cells].forEach((td, i) => td.dataset.label = heads[i]));
+  });
   document.querySelectorAll('[data-keep]').forEach(el => { if (keep[el.id] && [...el.options].some(o => o.value === keep[el.id])) el.value = keep[el.id]; });
 };
 const baseMotion = motion;
