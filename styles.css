@@ -55,3 +55,37 @@ dialog::backdrop{background:rgba(5,20,10,.45);backdrop-filter:blur(4px)}
 @media(min-width:1024px){.nav{display:flex;gap:4px}#focus{display:block}#burger{display:none}.focus .hero{display:none}.focus main{max-width:none}}
 @media(max-width:600px){.brand,#logout{display:none}#preview{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Tahap 1 */
+.nav{position:relative}.nav button{position:relative;z-index:1;transition:color .35s}.nav button.on,.nav button.on:hover{background:none;color:#fff}
+.pill{position:absolute;left:0;top:0;height:100%;border-radius:999px;background:#116530;transition:transform .35s cubic-bezier(.22,1,.36,1),width .35s}
+.reveal>*,.reveal .course,.reveal .stat{animation:rise .45s both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.shot img,.radar>img{animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{translate:-4% 0}}
+.course:hover .shot img,.radar:hover>img{animation:drift 24s ease-in-out infinite alternate,pan 5s ease-in-out}
+.radar{position:relative;overflow:hidden;border-radius:18px;color:#fff;min-height:230px;background:#0b3d20}
+.radar>img{position:absolute;inset:0;width:115%;max-width:none;height:100%;object-fit:cover}
+.radar>div{position:relative;min-height:230px;box-sizing:border-box;padding:22px;background:linear-gradient(90deg,rgba(6,42,21,.94),rgba(10,70,36,.68));display:grid;gap:8px;align-content:center}
+.radar p{color:#e0f3e6}.radar .row{margin:0}.radar .btn{border-color:#ffffff66;background:transparent}
+.clock{font:500 clamp(2.2rem,8vw,3.6rem)/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+progress{width:100%;height:8px;accent-color:#8fe0ae}
+.badge{justify-self:start;background:#fff;color:#0b4521;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.85rem}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}.stat{padding:14px}.stat b{display:block;font-size:1.8rem}
+.scene{perspective:1100px}
+.flip{display:grid;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.22,1,.36,1);transform:rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + var(--f,0deg)))}
+.flip.back{--f:180deg}
+.face{grid-area:1/1;position:relative;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:20px 20px 60px;color:#fff;background:linear-gradient(135deg,#146C43,#08381c)}
+.face p{color:#d5eedd}.face.rear{transform:rotateY(180deg)}
+.face::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(240,210,120,.28),rgba(80,220,150,.1) 30%,transparent 60%)}
+.face .btn{position:absolute;right:14px;bottom:14px;z-index:1;border-color:#ffffff66}
+.face img{background:#fff;border-radius:14px;padding:6px;width:70px;height:70px}
+.slot{border:1px dashed #ffffff66;border-radius:10px;padding:8px;margin:6px 0;font-size:.85rem;overflow-wrap:anywhere}
+.steps{display:flex;gap:8px;list-style:none;padding:0}.steps li{flex:1;border-top:4px solid var(--line);padding-top:6px;font-size:.8rem}.steps li.done{border-color:var(--g2);font-weight:800}
+.week{display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:8px}.day{border:1px solid var(--line);border-radius:12px;padding:8px}.day.now{border:2px solid var(--g2);background:rgba(20,108,67,.1)}
+.skel{height:130px;border-radius:18px;background:linear-gradient(100deg,var(--card) 40%,var(--line),var(--card) 60%) 0/300% 100%;animation:shine 1.4s linear infinite}
+@keyframes shine{from{background-position:100%}to{background-position:0}}
+.bottom{display:none}.focus .radar{display:none}
+@media(max-width:767px){main{padding-bottom:100px}#toasts{bottom:90px}
+.bottom{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;padding:6px;gap:4px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(14px)}
+.bottom button{flex:1;border:0;background:none;color:var(--ink);border-radius:16px;padding:10px 2px;font-size:.75rem;font-weight:800}.bottom button.on{background:#116530;color:#fff}}
