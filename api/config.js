@@ -1,4 +1,4 @@
-module.exports = function handler(req, res) {
+export default function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   const supabaseUrl =
     process.env.SUPABASE_URL ||
@@ -16,4 +16,4 @@ module.exports = function handler(req, res) {
   }
 
   return res.status(200).json({ supabaseUrl, supabaseAnonKey });
-};
+}
