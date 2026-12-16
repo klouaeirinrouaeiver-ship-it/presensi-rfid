@@ -89,3 +89,17 @@ progress{width:100%;height:8px;accent-color:#8fe0ae}
 @media(max-width:767px){main{padding-bottom:100px}#toasts{bottom:90px}
 .bottom{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;padding:6px;gap:4px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(14px)}
 .bottom button{flex:1;border:0;background:none;color:var(--ink);border-radius:16px;padding:10px 2px;font-size:.75rem;font-weight:800}.bottom button.on{background:#116530;color:#fff}}
+
+/* Tahap 2 */
+dialog#palette{width:min(560px,94vw);margin-top:10vh;padding:12px}#pq{width:100%;box-sizing:border-box}
+#pl{max-height:55vh;overflow:auto}#pl small{display:block;margin:10px 6px 4px;color:var(--mute);font-weight:800}
+#pl button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:9px 10px;border-radius:10px;cursor:pointer}
+#pl button[aria-selected=true]{background:#116530;color:#fff}
+.chip{border-radius:999px}
+.scan{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:2px solid var(--g2)}
+.wave{width:18px;height:18px;margin:14px;border-radius:50%;background:var(--g2);animation:wave 1.8s ease-out infinite}
+@keyframes wave{from{box-shadow:0 0 0 0 rgba(20,108,67,.6)}to{box-shadow:0 0 0 20px rgba(20,108,67,0)}}
+#log td.mono{font-variant-numeric:tabular-nums}
+@media print{:root,:root[data-theme=dark]{--ink:#000;--card:#fff;--line:#bbb;--mute:#333;color-scheme:light}
+body{background:#fff}.top,.bottom,#theme,#toasts,.drawer,.backdrop,.btn,.noprint,#log th:last-child,#log td:last-child{display:none!important}
+main{max-width:none;padding:0}.card{box-shadow:none;border:0;padding:6px}.scroll{overflow:visible}table{white-space:normal;font-size:9pt}.reveal *{animation:none!important}}

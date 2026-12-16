@@ -31,6 +31,7 @@
     <select id="preview" class="input" aria-label="Mode Pratinjau Role" hidden>
       <option value="admin">Admin</option><option value="dosen">Dosen</option><option value="mahasiswa">Mahasiswa</option>
     </select>
+    <button id="find" class="btn ghost" aria-label="Pencarian cepat (Ctrl + K)">🔍</button>
     <button id="focus" class="btn ghost" title="Fokus tampilan">⤢</button>
     <button id="logout" class="btn ghost">Keluar</button>
   </header>
@@ -41,6 +42,7 @@
 </div>
 
 <dialog id="modal" class="card"></dialog>
+<dialog id="palette" class="card" aria-label="Pencarian cepat"><input id="pq" class="input" placeholder="Cari menu, nama, NIM/NIDN, email, atau UID" autocomplete="off"><div id="pl" role="listbox"></div></dialog>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script src="/app.js"></script>
 </body>
