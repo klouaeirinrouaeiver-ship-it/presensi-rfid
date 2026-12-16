@@ -119,7 +119,7 @@ function render(force) {
   main.innerHTML = last = html;
   if (fresh) {
     shownPage = page; flipped = false;
-    main.querySelectorAll(':scope > *, .course, .stat').forEach((el, i) => el.style.setProperty('--i', Math.min(i, 12)));
+    main.querySelectorAll(':scope > *:not(.bento), .bento > *, .course, .stat').forEach((el, i) => el.style.setProperty('--i', Math.min(i, 12)));
     main.classList.add('reveal');
     setTimeout(() => main.classList.remove('reveal'), 1100);
   }
@@ -526,6 +526,76 @@ motion = () => {
     $('#idLabel').textContent = dsn ? 'NIDN / NIP' : 'NIM';
     $('#kelasBox').hidden = dsn;
     $('#kelasBox select').disabled = dsn;
+  });
+};
+
+// ---------- Lapisan tampilan high-end ----------
+const svg = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICON = {
+  'Dashboard': 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
+  'Portal Saya': 'M3 6h18v12H3zM7 10h4v4H7zM14 10h4M14 14h3',
+  'Mata Kuliah': 'M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2zM4 20h16',
+  'Anggota': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 7M18 15c3 .5 4 3 4 6',
+  'Registrasi RFID': 'M5 12a7 7 0 0 1 7-7M8 12a4 4 0 0 1 4-4M12 12h.01M19 12a7 7 0 0 1-7 7M16 12a4 4 0 0 1-4 4',
+  'Log Presensi': 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',
+  'Monitor Scan': 'M3 12h4l3-8 4 16 3-8h4'
+};
+
+const baseDash = views.Dashboard;
+views.Dashboard = () => {
+  const now = new Date(), dow = now.getDay() || 7;
+  const list = myCourses().filter(m => m.hari === dow).sort((a, b) => String(a.jam_mulai).localeCompare(b.jam_mulai));
+  const agenda = `<section class="card agenda"><h2>Agenda hari ini</h2>${list.length ? `<ol class="line">${list.map(m => `<li class="${now >= at(now, m.jam_selesai) ? 'past' : now >= at(now, m.jam_mulai) ? 'live' : ''}"><strong>${esc(m.nama_matkul)}</strong><p>${jam(m.jam_mulai).slice(0, 5)}–${jam(m.jam_selesai).slice(0, 5)}, ${esc(find('ruangan', m.ruangan_id)?.nama_ruangan || 'ruangan belum diatur')}</p></li>`).join('')}</ol>` : '<p>Tidak ada kuliah hari ini.</p>'}</section>`;
+  let tiles = '';
+  if (role === 'admin') {
+    const t = [['Total anggota', D.anggota.length, 'Anggota'], ['Menunggu verifikasi', D.anggota.filter(a => a.status_verifikasi !== 'VERIFIED').length, 'Anggota'], ['Kartu belum bertuan', D.kartu.filter(k => !k.anggota_id).length, 'Registrasi RFID'], ['Scan hari ini', D.scan.filter(r => new Date(r.waktu_scan).toLocaleDateString('en-CA') === today()).length, 'Monitor Scan']];
+    tiles = `<div class="tiles">${t.map(([label, n, to]) => `<button class="card tile" data-page="${to}">${label}<b data-count="${n}">${n}</b></button>`).join('')}</div>`;
+  }
+  return `<div class="bento">${baseDash().replace('</section>', () => '</section>' + agenda + tiles)}</div>`;
+};
+
+function countUp(el) {
+  const end = +el.dataset.count, t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(end * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+let prevPage;
+const lastRender = render;
+render = force => {
+  lastRender(force);
+  document.querySelectorAll('#drawer button, #bottom button').forEach(b => {
+    if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', svg(ICON[b.dataset.page] || 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9'));
+  });
+  if (page === 'Anggota' || page === 'Monitor Scan') {
+    const col = page === 'Anggota' ? 0 : 1;
+    document.querySelectorAll('#main tbody tr').forEach(tr => {
+      const td = tr.cells[col];
+      if (td.querySelector('.ava')) return;
+      const name = td.childNodes[0]?.textContent.trim() || '?';
+      td.insertAdjacentHTML('afterbegin', `<span class="ava" aria-hidden="true">${esc(name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span>`);
+    });
+  }
+  if (prevPage !== page) { prevPage = page; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('[data-count]').forEach(countUp); }
+};
+
+const paintTheme = theme;
+theme = t => {
+  if (!document.startViewTransition || !document.documentElement.dataset.theme) return paintTheme(t);
+  document.startViewTransition(() => paintTheme(t));
+};
+
+const lastMotion = motion;
+motion = () => {
+  lastMotion();
+  $('#burger').innerHTML = svg('M4 7h16M4 12h16M4 17h10');
+  $('#find').innerHTML = svg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4');
+  $('#focus').innerHTML = svg('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+  $('#main').addEventListener('pointermove', e => {
+    const el = e.target.closest('.tile, .stat, .course');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--x', e.clientX - r.left + 'px');
+    el.style.setProperty('--y', e.clientY - r.top + 'px');
   });
 };
 

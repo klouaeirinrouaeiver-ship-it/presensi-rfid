@@ -157,3 +157,27 @@ dialog[open]{animation:pop .28s cubic-bezier(.22,1,.36,1)}.toast{animation:pop .
 main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* High-end: bento, ikon, spotlight */
+main{max-width:1240px}
+.bento{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}.bento>*{grid-column:1/-1;min-width:0}
+@media(min-width:1024px){.bento{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}.bento>.radar{grid-column:1}.bento>.agenda{grid-column:2}}
+.line{list-style:none;margin:0;padding:0}.line li{position:relative;padding:0 0 16px 22px}
+.line li::before{content:"";position:absolute;left:0;top:5px;width:10px;height:10px;border-radius:50%;border:2px solid var(--g2)}
+.line li::after{content:"";position:absolute;left:6px;top:20px;bottom:2px;width:2px;background:var(--line)}.line li:last-child::after{display:none}
+.line .past{opacity:.5}.line .past::before{background:var(--g2)}.line .live::before{background:var(--g2);animation:wave 1.8s infinite}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{text-align:left;cursor:pointer;font:inherit;color:var(--ink)}.tile b{display:block;font-size:2.2rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.tile,.stat,.course{background-image:radial-gradient(240px circle at var(--x,-300px) var(--y,-300px),rgba(52,163,107,.16),transparent 70%);transition:translate .25s,border-color .25s}
+.tile:hover,.course:hover{translate:0 -3px;border-color:rgba(17,101,48,.4)}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.drawer button{display:flex;align-items:center;gap:12px}.bottom button{display:grid;justify-items:center;gap:2px}
+.top .btn.ghost,#theme{display:inline-grid;place-items:center;min-width:42px;min-height:42px;padding:8px}
+#burger{display:inline-grid}@media(min-width:1024px){#burger{display:none!important}}@media(max-width:600px){#logout{display:none!important}}#focus{display:none}@media(min-width:1024px){#focus{display:inline-grid}}
+.ava{display:inline-grid;place-items:center;width:32px;height:32px;margin-right:8px;border-radius:10px;background:linear-gradient(135deg,#146C43,#072717);color:#fff;font-size:.72rem;font-weight:800;vertical-align:middle}
+tbody td{padding-block:12px}
+.login{background:linear-gradient(90deg,rgba(7,39,23,.92),rgba(17,101,48,.55)),url('/kampus.jpg') center/cover}
+.login-card{padding:36px 28px;width:min(400px,100%);animation:pop .6s cubic-bezier(.22,1,.36,1)}
+@media(min-width:900px){.login{justify-items:end;padding-right:9vw}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s}
+.reveal>.bento{animation:none}.reveal .bento>*{animation:rise .45s both;animation-delay:calc(var(--i,0)*45ms)}
