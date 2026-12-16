@@ -3,1055 +3,200 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Presensi RFID JTI Polnes</title>
+  <meta name="description" content="POLNES SmartAttend - Sistem Informasi Kehadiran Akademik berbasis RFID untuk Politeknik Negeri Sambas" />
+  <meta name="theme-color" content="#080B12" />
+  <title>POLNES SmartAttend | Sistem Informasi Kehadiran Akademik</title>
   <link rel="icon" href="/logo-polnes.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="module" src="/app.js" defer></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
-
-  <!-- HEADER -->
-  <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <img src="/logo-polnes.png" alt="Logo Polnes" class="w-9 h-9 object-contain" />
-        <div>
-          <h1 class="font-bold text-base sm:text-lg leading-tight text-white">Presensi RFID JTI Polnes</h1>
-          <p class="text-xs text-slate-400">Jurusan Teknologi Informasi • WITA</p>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Navigasi utama">
+      <div class="sidebar-header">
+        <div class="sidebar-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
         </div>
+        <span class="sidebar-title">POLNES SmartAttend</span>
       </div>
-
-      <div id="header-user" class="hidden items-center gap-3">
-        <div class="hidden sm:flex items-center gap-2 text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2.5 py-1 rounded-full">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Live 5d</span>
+      <nav class="sidebar-nav" aria-label="Menu navigasi">
+        <div class="nav-section">
+          <div class="nav-section-title" id="nav-section-main">Menu Utama</div>
+          <div class="nav-items" id="nav-items" role="tablist" aria-label="Tab navigasi peran"></div>
         </div>
-        <div class="text-right">
-          <div id="hdr-nama" class="text-sm font-semibold text-white leading-tight"></div>
-          <div id="hdr-role" class="text-xs text-blue-400 uppercase font-medium"></div>
-        </div>
-        <button id="btn-logout" type="button" class="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-red-600/80 text-slate-200 hover:text-white rounded-lg border border-slate-700 transition">
-          Keluar
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- NOTIFIKASI TOAST -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium transition"></div>
-
-  <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-
-    <!-- LOADING SCREEN -->
-    <div id="view-loading" class="flex flex-col items-center justify-center py-24 text-slate-400">
-      <div class="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-      <p class="text-sm">Menghubungkan ke server presensi...</p>
-    </div>
-
-    <!-- LOGIN SCREEN -->
-    <div id="view-login" class="hidden max-w-md mx-auto mt-10">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
-        <div class="h-32 bg-cover bg-center relative" style="background-image: url('/kampus.jpg');">
-          <div class="absolute inset-0 bg-slate-950/65"></div>
-        </div>
-        <div class="p-6 text-center -mt-12 relative">
-          <img src="/logo-polnes.png" alt="Polnes" class="w-20 h-20 mx-auto bg-slate-900 p-2 rounded-2xl border border-slate-700 shadow-lg mb-4" />
-          <h2 class="text-xl font-bold text-white mb-1">Portal Presensi RFID</h2>
-          <p class="text-sm text-slate-400 mb-6">Masuk menggunakan akun Google Polnes / Pribadi Anda</p>
-
-          <div id="login-error" class="hidden mb-4 p-3 rounded-lg bg-red-950/80 border border-red-800 text-red-200 text-xs text-left"></div>
-
-          <button id="btn-login-google" type="button" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold rounded-xl flex items-center justify-center gap-3 shadow-lg shadow-blue-600/20 transition cursor-pointer">
-            <svg class="w-5 h-5 bg-white rounded-full p-0.5" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+        <div class="nav-section" id="preview-section" style="display: none;">
+          <div class="nav-section-title">Mode Preview</div>
+          <div class="preview-mode" role="group" aria-label="Mode preview admin">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
             </svg>
-            <span>Login dengan Google</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- PENDING USER VIEW (LENGKAPI PROFIL) -->
-    <div id="view-pending" class="hidden max-w-xl mx-auto">
-      <div class="bg-amber-950/40 border border-amber-700/60 rounded-2xl p-5 mb-6 flex items-start gap-3">
-        <span class="text-amber-400 text-xl">⏳</span>
-        <div>
-          <h3 class="font-bold text-amber-300 text-sm">Akun Menunggu Verifikasi &amp; Sinkronisasi Kartu RFID</h3>
-          <p class="text-xs text-amber-200/80 mt-1">Lengkapi data diri Anda di bawah ini, lalu temui Admin untuk menempelkan kartu RFID dan mengonfirmasi keaslian data.</p>
-        </div>
-      </div>
-
-      <form id="form-pending" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <h3 class="text-lg font-bold text-white border-b border-slate-800 pb-3">Data Profil Pengguna</h3>
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Nama Lengkap (Sesuai KTM / NIDN)</label>
-          <input id="pend-nama" type="text" required class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:border-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">NIM (Mahasiswa) atau NIDN/NIP (Dosen)</label>
-          <input id="pend-nim" type="text" required placeholder="Contoh: 256151001" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:border-blue-500 outline-none" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Program Studi</label>
-            <select id="pend-prodi" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:border-blue-500 outline-none"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Kelas (Kosongkan jika Dosen)</label>
-            <select id="pend-kelas" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:border-blue-500 outline-none">
-              <option value="">-- Bukan Mahasiswa / Tanpa Kelas --</option>
-              <option value="A">Kelas A</option>
-              <option value="B">Kelas B</option>
-              <option value="C">Kelas C</option>
+            <span class="preview-mode-text">Preview sebagai: </span>
+            <select id="admin-preview-select" aria-label="Pilih peran untuk preview" class="visually-hidden">
+              <option value="">Admin (Normal)</option>
+              <option value="mahasiswa">Mahasiswa</option>
+              <option value="dosen">Dosen</option>
             </select>
           </div>
         </div>
-        <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-sm transition cursor-pointer">
-          Simpan Data Profil
-        </button>
-      </form>
-    </div>
-
-    <!-- VERIFIED APP SHELL (3 ROLE MENUS) -->
-    <div id="view-app" class="hidden space-y-6">
-      <!-- NAVIGASI TAB DINAMIS SESUAI ROLE -->
-      <nav id="role-tabs" class="flex flex-wrap gap-2 border-b border-slate-800 pb-3"></nav>
-
-      <!-- KONTEN DINAMIS -->
-      <div id="tab-content"></div>
-    </div>
-
-  </main>
-
-  <!-- MODAL UNIVERSAL -->
-  <div id="modal-backdrop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-        <h3 id="modal-title" class="text-lg font-bold text-white"></h3>
-        <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center;">
+          v2.0.0 · POLNES JTI
+        </div>
       </div>
-      <div id="modal-body"></div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <header class="header" role="banner">
+      <div class="header-brand">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <div class="header-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <span class="header-title">POLNES SmartAttend</span>
+      </div>
+      <div class="header-actions">
+        <div class="user-menu" id="header-user" role="menubar" style="display: none;">
+          <button class="user-menu-trigger" id="userMenuTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Menu pengguna">
+            <div class="user-avatar" id="userAvatar" aria-hidden="true"></div>
+            <div class="user-info">
+              <span class="user-name" id="hdr-nama"></span>
+              <span class="user-role" id="hdr-role"></span>
+            </div>
+          </button>
+          <div class="user-menu-dropdown" id="userMenuDropdown" role="menu" aria-label="Opsi pengguna">
+            <button class="dropdown-item" id="btn-logout" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content" id="mainContent" role="main">
+      <div id="view-loading" class="loading-view" role="status" aria-live="polite">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <p>Memuat sistem presensi...</p>
+      </div>
+
+      <section id="view-login" class="login-page" aria-labelledby="login-title" style="display: none;">
+        <div class="login-card">
+          <div class="login-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <h1 class="login-title" id="login-title">POLNES SmartAttend</h1>
+          <p class="login-subtitle">Sistem Informasi Kehadiran Akademik</p>
+          <div id="login-error" class="form-error" role="alert" style="display: none;"></div>
+          <button type="button" class="google-btn" id="btn-login-google" aria-label="Login dengan akun Google">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+            </svg>
+            <span>Masuk dengan Google</span>
+          </button>
+          <p class="login-footer">Politeknik Negeri Sambas — Jurusan Teknologi Informasi</p>
+        </div>
+      </section>
+
+      <section id="view-pending" class="pending-view" aria-labelledby="pending-title" style="display: none;">
+        <div class="pending-profile-card">
+          <h2 class="pending-title" id="pending-title">Lengkapi Profil Anda</h2>
+          <p class="pending-subtitle">Data ini diperlukan untuk verifikasi akun dan sinkronisasi kartu RFID. Silakan isi dengan benar sesuai KTM/NIDN.</p>
+          <form id="form-pending" novalidate>
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label class="form-label" for="pend-nama">Nama Lengkap <span aria-hidden="true">*</span></label>
+                <input type="text" id="pend-nama" class="form-input" required autocomplete="name" placeholder="Sesuai KTM / NIDN" />
+                <div class="form-error" id="errPendNama"></div>
+              </div>
+              <div class="form-group full-width">
+                <label class="form-label" for="pend-nim">NIM / NIDN <span aria-hidden="true">*</span></label>
+                <input type="text" id="pend-nim" class="form-input" required autocomplete="username" placeholder="Contoh: 256151001 atau 123456789" />
+                <div class="form-error" id="errPendNim"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pend-prodi">Program Studi <span aria-hidden="true">*</span></label>
+                <select id="pend-prodi" class="form-select" required>
+                  <option value="">-- Pilih Program Studi --</option>
+                </select>
+                <div class="form-error" id="errPendProdi"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pend-kelas">Kelas</label>
+                <select id="pend-kelas" class="form-select">
+                  <option value="">-- Bukan Mahasiswa / Tanpa Kelas --</option>
+                  <option value="A">Kelas A</option>
+                  <option value="B">Kelas B</option>
+                  <option value="C">Kelas C</option>
+                </select>
+                <div class="form-error" id="errPendKelas"></div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Simpan Profil</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-app" class="dashboard-view" aria-labelledby="dashboard-title" style="display: none;">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title" id="dashboard-title">Dashboard</h1>
+            <p class="page-subtitle" id="dashboard-subtitle">Ringkasan kehadiran dan jadwal</p>
+          </div>
+        </header>
+
+        <div class="portal-tabs" id="role-tabs" role="tablist" aria-label="Panel dashboard per peran"></div>
+
+        <div id="tab-content" class="tab-panels" role="tabpanel"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+  <div class="modal-overlay" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="display: none;">
+    <div class="modal" role="document">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title"></h2>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Tutup modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
     </div>
   </div>
 
-<script>
-const HARI_NAMA = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-const GAMBAR_MATKUL = [
-  '/rangkaian_digital.jpg',
-  '/pemrograman_web.jpg',
-  '/pemrograman_berorientasi_obyek.jpg',
-  '/mikroprosesor.jpg',
-  '/organisasi_dan_arsitektur_komputer.jpg',
-  '/administrator_jaringan.jpg',
-  '/telekomunikasi.jpg'
-];
-
-let sb = null;
-let currentUser = null;
-let me = null;
-let activeTab = '';
-let isModalOpen = false;
-let cache = { prodi: [], ruangan: [], anggota: [], kartu: [], matkul: [], presensi: [], ringkas: [], pengaturan: null };
-
-// Helper Escape HTML & Format Waktu WITA
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-function fmtWaktuWITA(ts) {
-  if (!ts) return '-';
-  return new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Makassar', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-  }).format(new Date(ts));
-}
-function badgeStatus(st) {
-  const map = {
-    HADIR_AWAL: 'bg-cyan-950 text-cyan-300 border-cyan-800',
-    TEPAT_WAKTU: 'bg-emerald-950 text-emerald-300 border-emerald-800',
-    TERLAMBAT: 'bg-amber-950 text-amber-300 border-amber-800',
-    IZIN: 'bg-blue-950 text-blue-300 border-blue-800',
-    SAKIT: 'bg-purple-950 text-purple-300 border-purple-800',
-    ALPHA: 'bg-red-950 text-red-300 border-red-800'
-  };
-  return `<span class="px-2 py-0.5 text-xs font-semibold rounded-md border ${map[st] || 'bg-slate-800 text-slate-300 border-slate-700'}">${esc(st)}</span>`;
-}
-function showToast(msg, isErr = false) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium ${
-    isErr ? 'bg-red-950 border-red-700 text-red-200' : 'bg-emerald-950 border-emerald-700 text-emerald-200'
-  }`;
-  el.classList.remove('hidden');
-  setTimeout(() => el.classList.add('hidden'), 3500);
-}
-function openModal(title, html) {
-  isModalOpen = true;
-  document.getElementById('modal-title').textContent = title;
-  document.getElementById('modal-body').innerHTML = html;
-  document.getElementById('modal-backdrop').classList.remove('hidden');
-}
-window.closeModal = function() {
-  isModalOpen = false;
-  document.getElementById('modal-backdrop').classList.add('hidden');
-};
-
-// INISIALISASI SUPABASE & AUTH
-async function init() {
-  try {
-    const res = await fetch('/api/config');
-    if (!res.ok) throw new Error('Gagal memuat konfigurasi /api/config');
-    const cfg = await res.json();
-    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-      throw new Error('SUPABASE_URL atau SUPABASE_ANON_KEY belum diatur di Vercel Environment Variables.');
-    }
-    sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-
-    document.getElementById('btn-login-google').addEventListener('click', async () => {
-      const { error } = await sb.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin }
-      });
-      if (error) {
-        const errBox = document.getElementById('login-error');
-        errBox.textContent = 'Login Google gagal: ' + error.message;
-        errBox.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('btn-logout').addEventListener('click', async () => {
-      await sb.auth.signOut();
-      window.location.reload();
-    });
-
-    const { data: { session } } = await sb.auth.getSession();
-    await handleSession(session);
-
-    sb.auth.onAuthStateChange(async (_event, newSession) => {
-      if (newSession && !currentUser) await handleSession(newSession);
-    });
-
-    // Silent Auto-Refresh setiap 5 detik
-    setInterval(() => {
-      const tag = document.activeElement?.tagName;
-      if (me && me.status_verifikasi === 'VERIFIED' && !isModalOpen && !['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) {
-        loadRoleData(true);
-      }
-    }, 5000);
-
-  } catch (err) {
-    document.getElementById('view-loading').classList.add('hidden');
-    document.getElementById('view-login').classList.remove('hidden');
-    const errBox = document.getElementById('login-error');
-    errBox.textContent = err.message;
-    errBox.classList.remove('hidden');
-  }
-}
-
-async function handleSession(session) {
-  document.getElementById('view-loading').classList.add('hidden');
-  if (!session) {
-    document.getElementById('view-login').classList.remove('hidden');
-    return;
-  }
-  currentUser = session.user;
-  document.getElementById('view-login').classList.add('hidden');
-
-  let { data: prof } = await sb.from('anggota').select('*').eq('user_id', currentUser.id).maybeSingle();
-  if (!prof) {
-    await new Promise(r => setTimeout(r, 1200));
-    const retry = await sb.from('anggota').select('*').eq('user_id', currentUser.id).maybeSingle();
-    prof = retry.data;
-  }
-  if (!prof) {
-    showToast('Profil user tidak ditemukan di database. Pastikan skrip SQL v2 sudah dijalankan.', true);
-    return;
-  }
-  me = prof;
-
-  const hdr = document.getElementById('header-user');
-  hdr.classList.remove('hidden');
-  hdr.classList.add('flex');
-  document.getElementById('hdr-nama').textContent = me.nama;
-  document.getElementById('hdr-role').textContent = `${me.role} • ${me.status_verifikasi}`;
-
-  const { data: prodiList } = await sb.from('prodi').select('*').order('id');
-  cache.prodi = prodiList || [];
-
-  if (me.status_verifikasi !== 'VERIFIED') {
-    showPendingView();
-  } else {
-    setupVerifiedView();
-  }
-}
-
-function showPendingView() {
-  document.getElementById('view-pending').classList.remove('hidden');
-  document.getElementById('pend-nama').value = me.nama || '';
-  document.getElementById('pend-nim').value = me.nim_nidn || '';
-  const selProdi = document.getElementById('pend-prodi');
-  selProdi.innerHTML = `<option value="">-- Pilih Prodi --</option>` +
-    cache.prodi.map(p => `<option value="${p.id}" ${me.prodi_id === p.id ? 'selected' : ''}>${esc(p.kode_prodi)} - ${esc(p.nama_prodi)}</option>`).join('');
-  document.getElementById('pend-kelas').value = me.kelas || '';
-
-  document.getElementById('form-pending').onsubmit = async (e) => {
-    e.preventDefault();
-    const payload = {
-      nama: document.getElementById('pend-nama').value.trim(),
-      nim_nidn: document.getElementById('pend-nim').value.trim() || null,
-      prodi_id: document.getElementById('pend-prodi').value ? Number(document.getElementById('pend-prodi').value) : null,
-      kelas: document.getElementById('pend-kelas').value || null
-    };
-    const { error } = await sb.from('anggota').update(payload).eq('id', me.id);
-    if (error) return showToast('Gagal menyimpan profil: ' + error.message, true);
-    showToast('Profil tersimpan! Silakan temui Admin untuk verifikasi & tap kartu RFID.');
-  };
-}
-
-// SETUP 3 MENU ROLE
-function setupVerifiedView() {
-  document.getElementById('view-app').classList.remove('hidden');
-  const menus = {
-    mahasiswa: [
-      { id: 'mhs_presensi', label: 'Kehadiran Kelas (Hari Ini & Kemarin)' },
-      { id: 'mhs_jadwal', label: 'Jadwal Mata Kuliah' },
-      { id: 'kartu_saya', label: 'Kartu RFID Saya' }
-    ],
-    dosen: [
-      { id: 'dsn_presensi', label: 'Presensi Mahasiswa Ampuan' },
-      { id: 'dsn_jadwal', label: 'Jadwal Mengajar' },
-      { id: 'kartu_saya', label: 'Kartu RFID Saya' }
-    ],
-    admin: [
-      { id: 'adm_presensi', label: 'Log Presensi Lengkap (Detik)' },
-      { id: 'adm_users', label: 'Verifikasi User & Kartu RFID' },
-      { id: 'adm_akademik', label: 'Manajemen Matkul, Prodi & Ruangan' }
-    ]
-  };
-  const roleTabs = menus[me.role] || [];
-  if (!activeTab) activeTab = roleTabs[0].id;
-
-  const nav = document.getElementById('role-tabs');
-  nav.innerHTML = roleTabs.map(t => `
-    <button type="button" onclick="switchTab('${t.id}')"
-      class="px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
-        activeTab === t.id ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
-      }">${t.label}</button>
-  `).join('');
-
-  loadRoleData(false);
-}
-
-window.switchTab = function(tabId) {
-  activeTab = tabId;
-  setupVerifiedView();
-};
-
-async function loadRoleData(silent = false) {
-  if (me.role === 'mahasiswa') {
-    const [r1, r2, r3] = await Promise.all([
-      sb.from('v_presensi_ringkas').select('*').order('tanggal', { ascending: false }),
-      sb.from('mata_kuliah').select('*, ruangan(nama_ruangan), dosen:anggota(nama)').order('hari').order('jam_mulai'),
-      sb.from('kartu_rfid').select('*').eq('anggota_id', me.id)
-    ]);
-    cache.ringkas = r1.data || [];
-    cache.matkul = r2.data || [];
-    cache.kartu = r3.data || [];
-  } else if (me.role === 'dosen') {
-    const [r1, r2, r3] = await Promise.all([
-      sb.from('v_presensi_ringkas').select('*').order('tanggal', { ascending: false }),
-      sb.from('mata_kuliah').select('*, prodi(kode_prodi), ruangan(nama_ruangan)').eq('dosen_id', me.id).order('hari').order('jam_mulai'),
-      sb.from('kartu_rfid').select('*').eq('anggota_id', me.id)
-    ]);
-    cache.ringkas = r1.data || [];
-    cache.matkul = r2.data || [];
-    cache.kartu = r3.data || [];
-  } else if (me.role === 'admin') {
-    const [r1, r2, r3, r4, r5, r6] = await Promise.all([
-      sb.from('presensi').select('*, anggota(nama, nim_nidn, role, kelas, prodi(kode_prodi)), mata_kuliah(nama_matkul, kelas)').order('tanggal', { ascending: false }).order('waktu_masuk', { ascending: false, nullsFirst: false }).limit(200),
-      sb.from('anggota').select('*, prodi(kode_prodi)').order('status_verifikasi', { ascending: true }).order('created_at', { ascending: false }),
-      sb.from('kartu_rfid').select('*').order('created_at', { ascending: false }),
-      sb.from('mata_kuliah').select('*, prodi(kode_prodi), ruangan(nama_ruangan), dosen:anggota(nama)').order('prodi_id').order('kelas').order('hari').order('jam_mulai'),
-      sb.from('ruangan').select('*').order('id'),
-      sb.from('pengaturan_sistem').select('*').eq('id', 1).single()
-    ]);
-    cache.presensi = r1.data || [];
-    cache.anggota = r2.data || [];
-    cache.kartu = r3.data || [];
-    cache.matkul = r4.data || [];
-    cache.ruangan = r5.data || [];
-    cache.pengaturan = r6.data;
-  }
-  renderActiveTab();
-}
-
-function renderActiveTab() {
-  const el = document.getElementById('tab-content');
-  if (activeTab === 'mhs_presensi') el.innerHTML = viewRingkas(false);
-  else if (activeTab === 'dsn_presensi') el.innerHTML = viewRingkas(true);
-  else if (activeTab === 'mhs_jadwal' || activeTab === 'dsn_jadwal') el.innerHTML = viewKartuMatkul();
-  else if (activeTab === 'kartu_saya') el.innerHTML = viewKartuSaya();
-  else if (activeTab === 'adm_presensi') el.innerHTML = viewAdminPresensi();
-  else if (activeTab === 'adm_users') el.innerHTML = viewAdminUsers();
-  else if (activeTab === 'adm_akademik') el.innerHTML = viewAdminAkademik();
-}
-
-// --- VIEW MAHASISWA & DOSEN (RINGKAS TANPA DETIK) ---
-function viewRingkas(canEdit) {
-  return `
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-      <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 class="font-bold text-white">Daftar Kehadiran (Hari Ini &amp; Kemarin)</h3>
-          <p class="text-xs text-slate-400">Waktu kedatangan detail hanya dapat diakses oleh Admin.</p>
-        </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-950/60 text-slate-400 text-xs uppercase">
-            <tr>
-              <th class="px-4 py-3">Tanggal</th>
-              <th class="px-4 py-3">Nama</th>
-              <th class="px-4 py-3">Role</th>
-              <th class="px-4 py-3">Mata Kuliah</th>
-              <th class="px-4 py-3">Status</th>
-              ${canEdit ? '<th class="px-4 py-3">Ubah Status</th>' : ''}
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-800">
-            ${cache.ringkas.length === 0 ? `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada data presensi hari ini atau kemarin.</td></tr>` :
-              cache.ringkas.map(r => `
-                <tr class="hover:bg-slate-800/40">
-                  <td class="px-4 py-3 whitespace-nowrap">${esc(r.tanggal)}</td>
-                  <td class="px-4 py-3 font-medium text-white">${esc(r.nama)} <span class="text-xs text-slate-400 block">${esc(r.nim_nidn || '')}</span></td>
-                  <td class="px-4 py-3 uppercase text-xs">${esc(r.role)}</td>
-                  <td class="px-4 py-3">${esc(r.nama_matkul)} <span class="text-xs text-slate-400">(${esc(r.kode_prodi)}-${esc(r.kelas)})</span></td>
-                  <td class="px-4 py-3">${badgeStatus(r.status)}</td>
-                  ${canEdit ? `<td class="px-4 py-3">
-                    ${r.anggota_id !== me.id && r.role === 'mahasiswa' ? `
-                      <div class="flex gap-1">
-                        <button onclick="aksiUbahStatus('${r.anggota_id}', ${r.matkul_id}, '${r.tanggal}', 'IZIN')" class="px-2 py-1 text-xs bg-blue-900/60 hover:bg-blue-700 text-blue-200 rounded">Izin</button>
-                        <button onclick="aksiUbahStatus('${r.anggota_id}', ${r.matkul_id}, '${r.tanggal}', 'SAKIT')" class="px-2 py-1 text-xs bg-purple-900/60 hover:bg-purple-700 text-purple-200 rounded">Sakit</button>
-                        <button onclick="aksiUbahStatus('${r.anggota_id}', ${r.matkul_id}, '${r.tanggal}', 'ALPHA')" class="px-2 py-1 text-xs bg-red-900/60 hover:bg-red-700 text-red-200 rounded">Alpha</button>
-                      </div>
-                    ` : '<span class="text-xs text-slate-500">-</span>'}
-                  </td>` : ''}
-                </tr>
-              `).join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>`;
-}
-
-function viewKartuMatkul() {
-  if (cache.matkul.length === 0) return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400">Belum ada jadwal mata kuliah untuk kelas/akun Anda.</div>`;
-  return `
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      ${cache.matkul.map(m => `
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
-          <img src="${esc(m.gambar_url || '/kampus.jpg')}" alt="${esc(m.nama_matkul)}" class="h-36 w-full object-cover bg-slate-800" />
-          <div class="p-4 flex-1 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between text-xs text-blue-400 font-semibold mb-1">
-                <span>${HARI_NAMA[m.hari]} • ${esc(m.jam_mulai.slice(0,5))} - ${esc(m.jam_selesai.slice(0,5))}</span>
-                <span>Kelas ${esc(m.kelas)}</span>
-              </div>
-              <h4 class="font-bold text-white text-base mb-1">${esc(m.nama_matkul)}</h4>
-              <p class="text-xs text-slate-400">Ruangan: ${esc(m.ruangan?.nama_ruangan || 'Belum diatur')}</p>
-              ${m.dosen?.nama ? `<p class="text-xs text-slate-400">Dosen: ${esc(m.dosen.nama)}</p>` : ''}
-            </div>
-            <div class="mt-3 pt-2 border-t border-slate-800 text-xs text-slate-500">Toleransi keterlambatan: ${m.toleransi_menit} menit</div>
-          </div>
-        </div>
-      `).join('')}
-    </div>`;
-}
-
-function viewKartuSaya() {
-  return `
-    <div class="max-w-xl bg-slate-900 border border-slate-800 rounded-2xl p-6">
-      <h3 class="font-bold text-white mb-1">Kartu RFID Terdaftar (${cache.kartu.length} / 3)</h3>
-      <p class="text-xs text-slate-400 mb-4">Setiap akun maksimal memiliki 3 kartu RFID (kartu utama &amp; cadangan).</p>
-      <div class="space-y-2">
-        ${cache.kartu.length === 0 ? '<p class="text-sm text-slate-500">Belum ada kartu yang tertaut.</p>' :
-          cache.kartu.map((k, idx) => `
-            <div class="flex items-center justify-between p-3 bg-slate-950 border border-slate-800 rounded-xl">
-              <div>
-                <div class="font-mono font-bold text-blue-400 text-sm">${esc(k.uid_kartu)}</div>
-                <div class="text-xs text-slate-400">${esc(k.keterangan || 'Kartu #' + (idx+1))}</div>
-              </div>
-              <span class="px-2.5 py-1 text-xs bg-emerald-950 text-emerald-300 border border-emerald-800 rounded-lg">Aktif</span>
-            </div>
-          `).join('')}
-      </div>
-    </div>`;
-}
-
-// --- VIEW ADMIN 1: LOG PRESENSI LENGKAP (DENGAN DETIK & AUTO-ALPHA) ---
-function viewAdminPresensi() {
-  return `
-    <div class="space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 class="font-bold text-white">Log Presensi Lengkap (Waktu Detail WITA)</h3>
-          <p class="text-xs text-slate-400">Menampilkan waktu masuk dan pulang presisi hingga detik.</p>
-        </div>
-        <button onclick="aksiSinkronAlpha()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl transition cursor-pointer">
-          ⚡ Jalankan Sinkronisasi Alpha Sekarang
-        </button>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase">
-              <tr>
-                <th class="px-4 py-3">Tanggal</th>
-                <th class="px-4 py-3">Nama &amp; NIM/NIDN</th>
-                <th class="px-4 py-3">Role / Kelas</th>
-                <th class="px-4 py-3">Mata Kuliah</th>
-                <th class="px-4 py-3">Masuk (Detik)</th>
-                <th class="px-4 py-3">Pulang (Detik)</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3">Ubah Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-              ${cache.presensi.length === 0 ? `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Belum ada log presensi tercatat.</td></tr>` :
-                cache.presensi.map(p => `
-                  <tr class="hover:bg-slate-800/40">
-                    <td class="px-4 py-3 whitespace-nowrap">${esc(p.tanggal)}</td>
-                    <td class="px-4 py-3 font-medium text-white">${esc(p.anggota?.nama)} <span class="text-xs text-slate-400 block">${esc(p.anggota?.nim_nidn || '-')}</span></td>
-                    <td class="px-4 py-3 text-xs uppercase">${esc(p.anggota?.role)} • ${esc(p.anggota?.prodi?.kode_prodi || '-')} ${esc(p.anggota?.kelas || '')}</td>
-                    <td class="px-4 py-3">${esc(p.mata_kuliah?.nama_matkul)}</td>
-                    <td class="px-4 py-3 font-mono text-xs text-emerald-400">${fmtWaktuWITA(p.waktu_masuk)}</td>
-                    <td class="px-4 py-3 font-mono text-xs text-blue-400">${fmtWaktuWITA(p.waktu_pulang)}</td>
-                    <td class="px-4 py-3">${badgeStatus(p.status)}</td>
-                    <td class="px-4 py-3">
-                      ${p.anggota_id !== me.id ? `
-                        <select onchange="if(this.value) aksiUbahStatus('${p.anggota_id}', ${p.matkul_id}, '${p.tanggal}', this.value)" class="bg-slate-950 border border-slate-700 text-xs rounded-lg px-2 py-1 text-slate-200">
-                          <option value="">-- Ubah --</option>
-                          <option value="HADIR_AWAL">HADIR_AWAL</option>
-                          <option value="TEPAT_WAKTU">TEPAT_WAKTU</option>
-                          <option value="TERLAMBAT">TERLAMBAT</option>
-                          <option value="IZIN">IZIN</option>
-                          <option value="SAKIT">SAKIT</option>
-                          <option value="ALPHA">ALPHA</option>
-                        </select>
-                      ` : '<span class="text-xs text-slate-500">Akun Sendiri</span>'}
-                    </td>
-                  </tr>
-                `).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>`;
-}
-
-// --- VIEW ADMIN 2: VERIFIKASI USER & SINKRONISASI KARTU RFID ---
-function viewAdminUsers() {
-  const mode = cache.pengaturan?.mode_scan || 'PRESENSI';
-  const targetUser = cache.anggota.find(a => a.id === cache.pengaturan?.target_anggota_id);
-  const kartuBebas = cache.kartu.filter(k => !k.anggota_id);
-
-  return `
-    <div class="space-y-6">
-      <!-- PANEL KONTROL MODE ALAT RFID -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div class="text-xs text-slate-400 uppercase font-semibold">Status Alat RFID Saat Ini</div>
-          <div class="text-base font-bold text-white mt-0.5">
-            ${mode === 'PRESENSI' ? '🟢 Mode Presensi Normal' :
-              mode === 'REGISTER_TARGET' ? `🔵 Mode Scan Opsi A: Menunggu Tap Kartu untuk <span class="text-blue-400">${esc(targetUser?.nama || 'User')}</span>` :
-              '🟣 Mode Scan Opsi B: Bebas Tap Kartu Baru'}
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="setModeScan('REGISTER_BEBAS', null)" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl cursor-pointer">
-            + Aktifkan Opsi B (Tap Kartu Dulu)
-          </button>
-          ${mode !== 'PRESENSI' ? `
-            <button onclick="setModeScan('PRESENSI', null)" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold rounded-xl cursor-pointer">
-              Kembali ke Mode Presensi
-            </button>` : ''}
-        </div>
-      </div>
-
-      <!-- DAFTAR KARTU BELUM BERTUAN (OPSI B) -->
-      ${kartuBebas.length > 0 ? `
-        <div class="bg-purple-950/30 border border-purple-700/60 rounded-2xl p-5">
-          <h4 class="font-bold text-purple-300 text-sm mb-3">Kartu RFID Belum Bertuan (${kartuBebas.length}) — Pilih Pemiliknya:</h4>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${kartuBebas.map(k => `
-              <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2">
-                <span class="font-mono font-bold text-purple-300 text-sm">${esc(k.uid_kartu)}</span>
-                <div class="flex items-center gap-2">
-                  <select id="assign-${k.id}" class="bg-slate-950 border border-slate-700 text-xs rounded-lg px-2 py-1.5 text-white max-w-[180px]">
-                    <option value="">-- Pilih User --</option>
-                    ${cache.anggota.map(a => `<option value="${a.id}">${esc(a.nama)} (${esc(a.nim_nidn || a.email)})</option>`).join('')}
-                  </select>
-                  <button onclick="tautkanKartuBebas('${k.id}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg">Tautkan</button>
-                  <button onclick="hapusKartu('${k.id}')" class="px-2 py-1.5 bg-red-900/70 hover:bg-red-700 text-red-200 text-xs rounded-lg">Hapus</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>` : ''}
-
-      <!-- TABEL VERIFIKASI & KELOLA USER -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-        <div class="p-4 border-b border-slate-800">
-          <h3 class="font-bold text-white">Daftar Pengguna &amp; Verifikasi Data</h3>
-          <p class="text-xs text-slate-400">Periksa kecocokan Nama, NIM/NIDN, Prodi, Kelas, dan Kartu RFID sebelum menekan tombol Konfirmasi &amp; Verifikasi.</p>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase">
-              <tr>
-                <th class="px-4 py-3">User &amp; Email</th>
-                <th class="px-4 py-3">NIM/NIDN &amp; Akademik</th>
-                <th class="px-4 py-3">Kartu RFID (Maks 3)</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3">Aksi Admin</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-              ${cache.anggota.map(u => {
-                const userCards = cache.kartu.filter(k => k.anggota_id === u.id);
-                return `
-                  <tr class="hover:bg-slate-800/40">
-                    <td class="px-4 py-3">
-                      <div class="font-bold text-white">${esc(u.nama)}</div>
-                      <div class="text-xs text-slate-400">${esc(u.email)}</div>
-                      <span class="inline-block mt-1 px-2 py-0.5 text-[11px] uppercase font-semibold rounded bg-slate-800 text-blue-300">${esc(u.role)}</span>
-                    </td>
-                    <td class="px-4 py-3 text-xs">
-                      <div class="text-white font-mono">${esc(u.nim_nidn || 'Belum diisi')}</div>
-                      <div class="text-slate-400 mt-0.5">Prodi: ${esc(u.prodi?.kode_prodi || '-')} | Kelas: ${esc(u.kelas || '-')}</div>
-                    </td>
-                    <td class="px-4 py-3">
-                      <div class="space-y-1">
-                        ${userCards.map(c => `
-                          <div class="inline-flex items-center gap-1.5 bg-slate-950 border border-slate-700 px-2 py-0.5 rounded text-xs font-mono text-emerald-300 mr-1">
-                            <span>${esc(c.uid_kartu)}</span>
-                            <button onclick="hapusKartu('${c.id}')" class="text-red-400 hover:text-red-300 font-bold" title="Hapus Kartu">&times;</button>
-                          </div>
-                        `).join('') || '<span class="text-xs text-slate-500">0 Kartu</span>'}
-                      </div>
-                      ${userCards.length < 3 ? `
-                        <button onclick="setModeScan('REGISTER_TARGET', '${u.id}')" class="mt-1.5 px-2.5 py-1 bg-blue-950 hover:bg-blue-800 border border-blue-700 text-blue-200 text-xs rounded-lg cursor-pointer">
-                          📡 Opsi A: Scan Kartu
-                        </button>` : ''}
-                    </td>
-                    <td class="px-4 py-3">
-                      <span class="px-2.5 py-1 text-xs font-bold rounded-full ${
-                        u.status_verifikasi === 'VERIFIED' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-amber-950 text-amber-300 border border-amber-800'
-                      }">${esc(u.status_verifikasi)}</span>
-                    </td>
-                    <td class="px-4 py-3">
-                      <div class="flex flex-wrap gap-1.5">
-                        <button onclick="modalEditUser('${u.id}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-white text-xs rounded-lg">Edit Data</button>
-                        ${u.status_verifikasi === 'PENDING' ? `
-                          <button onclick="modalKonfirmasiVerifikasi('${u.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg">
-                            ✔ Cek &amp; Verifikasi
-                          </button>` : ''}
-                        ${u.role !== 'admin' ? `
-                          <button onclick="aksiHapusUserPalsu('${u.id}', '${esc(u.nama)}')" class="px-2.5 py-1 bg-red-950 hover:bg-red-700 text-red-200 text-xs rounded-lg">
-                            Hapus Akun
-                          </button>` : ''}
-                      </div>
-                    </td>
-                  </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>`;
-}
-
-// --- VIEW ADMIN 3: MANAJEMEN MATA KULIAH, PRODI & RUANGAN ---
-function viewAdminAkademik() {
-  return `
-    <div class="space-y-6">
-      <!-- PAKET MATA KULIAH OTOMATIS -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h3 class="font-bold text-white">Terapkan Paket 7 Mata Kuliah Otomatis</h3>
-          <p class="text-xs text-slate-400">Isi otomatis 7 mata kuliah standar untuk Prodi &amp; Kelas tertentu, lalu edit jam dan dosennya di tabel bawah.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="pkg-prodi" class="bg-slate-950 border border-slate-700 text-xs rounded-xl px-3 py-2 text-white">
-            ${cache.prodi.map(p => `<option value="${p.id}">${esc(p.kode_prodi)} - ${esc(p.nama_prodi)}</option>`).join('')}
-          </select>
-          <select id="pkg-kelas" class="bg-slate-950 border border-slate-700 text-xs rounded-xl px-3 py-2 text-white">
-            <option value="A">Kelas A</option>
-            <option value="B">Kelas B</option>
-            <option value="C">Kelas C</option>
-          </select>
-          <button onclick="aksiTerapkanPaket()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl cursor-pointer">
-            Terapkan Paket Matkul
-          </button>
-        </div>
-      </div>
-
-      <!-- TABEL JADWAL MATA KULIAH -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="font-bold text-white">Daftar Jadwal Mata Kuliah (${cache.matkul.length})</h3>
-          <button onclick="modalFormMatkul(null)" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl cursor-pointer">
-            + Tambah Mata Kuliah
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase">
-              <tr>
-                <th class="px-4 py-3">Prodi / Kelas</th>
-                <th class="px-4 py-3">Mata Kuliah</th>
-                <th class="px-4 py-3">Hari &amp; Jam</th>
-                <th class="px-4 py-3">Dosen Pengampu</th>
-                <th class="px-4 py-3">Ruangan</th>
-                <th class="px-4 py-3">Aksi</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-              ${cache.matkul.map(m => `
-                <tr class="hover:bg-slate-800/40">
-                  <td class="px-4 py-3 font-bold text-blue-400">${esc(m.prodi?.kode_prodi)} - ${esc(m.kelas)}</td>
-                  <td class="px-4 py-3 font-medium text-white">${esc(m.nama_matkul)}</td>
-                  <td class="px-4 py-3 text-xs">${HARI_NAMA[m.hari]}, ${esc(m.jam_mulai.slice(0,5))} - ${esc(m.jam_selesai.slice(0,5))} <span class="text-slate-400">(Tol: ${m.toleransi_menit}m)</span></td>
-                  <td class="px-4 py-3 text-xs">${esc(m.dosen?.nama || '⚠️ Belum dipilih')}</td>
-                  <td class="px-4 py-3 text-xs">${esc(m.ruangan?.nama_ruangan || '-')}</td>
-                  <td class="px-4 py-3 flex gap-1.5">
-                    <button onclick="modalFormMatkul(${m.id})" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-white text-xs rounded-lg">Edit</button>
-                    <button onclick="hapusMatkul(${m.id})" class="px-2.5 py-1 bg-red-950 hover:bg-red-700 text-red-200 text-xs rounded-lg">Hapus</button>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- KELOLA PRODI & RUANGAN -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <h4 class="font-bold text-white">Master Program Studi</h4>
-            <button onclick="modalProdi(null)" class="px-3 py-1 bg-blue-600 text-white text-xs font-bold rounded-lg">+ Prodi</button>
-          </div>
-          <div class="space-y-2">
-            ${cache.prodi.map(p => `
-              <div class="flex items-center justify-between p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs">
-                <div><strong class="text-blue-400">${esc(p.kode_prodi)}</strong> — ${esc(p.nama_prodi)}</div>
-                <div class="flex gap-1">
-                  <button onclick="modalProdi(${p.id})" class="px-2 py-1 bg-slate-800 rounded">Edit</button>
-                  <button onclick="hapusProdi(${p.id})" class="px-2 py-1 bg-red-950 text-red-300 rounded">Hapus</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <h4 class="font-bold text-white">Master Ruangan</h4>
-            <button onclick="modalRuangan(null)" class="px-3 py-1 bg-blue-600 text-white text-xs font-bold rounded-lg">+ Ruangan</button>
-          </div>
-          <div class="space-y-2">
-            ${cache.ruangan.map(r => `
-              <div class="flex items-center justify-between p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs">
-                <div><strong class="text-emerald-400">${esc(r.kode_ruangan)}</strong> — ${esc(r.nama_ruangan)}</div>
-                <div class="flex gap-1">
-                  <button onclick="modalRuangan(${r.id})" class="px-2 py-1 bg-slate-800 rounded">Edit</button>
-                  <button onclick="hapusRuangan(${r.id})" class="px-2 py-1 bg-red-950 text-red-300 rounded">Hapus</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      </div>
-    </div>`;
-}
-
-// --- AKSI-AKSI RPC & CRUD ---
-window.aksiUbahStatus = async function(anggotaId, matkulId, tanggal, status) {
-  const { error } = await sb.rpc('ubah_status_presensi', {
-    p_anggota_id: anggotaId, p_matkul_id: matkulId, p_tanggal: tanggal, p_status: status, p_catatan: 'Diubah manual via web'
-  });
-  if (error) return showToast(error.message, true);
-  showToast('Status presensi berhasil diperbarui menjadi ' + status);
-  loadRoleData();
-};
-
-window.aksiSinkronAlpha = async function() {
-  const { data, error } = await sb.rpc('sinkronisasi_alpha');
-  if (error) return showToast(error.message, true);
-  showToast(`Sinkronisasi selesai: ${data} record ALPHA ditambahkan.`);
-  loadRoleData();
-};
-
-window.setModeScan = async function(mode, targetId) {
-  const { error } = await sb.from('pengaturan_sistem').update({ mode_scan: mode, target_anggota_id: targetId }).eq('id', 1);
-  if (error) return showToast(error.message, true);
-  showToast('Mode alat RFID diperbarui ke ' + mode);
-  loadRoleData();
-};
-
-window.tautkanKartuBebas = async function(cardId) {
-  const anggotaId = document.getElementById('assign-' + cardId).value;
-  if (!anggotaId) return showToast('Pilih pemilik kartu terlebih dahulu!', true);
-  const { error } = await sb.from('kartu_rfid').update({ anggota_id: anggotaId }).eq('id', cardId);
-  if (error) return showToast(error.message, true);
-  showToast('Kartu berhasil ditautkan! Silakan cek & verifikasi data user tersebut.');
-  loadRoleData();
-};
-
-window.hapusKartu = async function(cardId) {
-  if (!confirm('Hapus kartu RFID ini?')) return;
-  const { error } = await sb.from('kartu_rfid').delete().eq('id', cardId);
-  if (error) return showToast(error.message, true);
-  showToast('Kartu dihapus.');
-  loadRoleData();
-};
-
-window.aksiHapusUserPalsu = async function(id, nama) {
-  if (!confirm(`Yakin hapus permanen akun "${nama}"? Akun login & kartunya akan dihapus total.`)) return;
-  const { error } = await sb.rpc('hapus_anggota_palsu', { p_anggota_id: id });
-  if (error) return showToast(error.message, true);
-  showToast('Akun palsu berhasil dihapus.');
-  loadRoleData();
-};
-
-window.modalEditUser = function(id) {
-  const u = cache.anggota.find(a => a.id === id);
-  openModal('Edit Data Pengguna', `
-    <form id="f-edit-user" class="space-y-3 text-sm">
-      <div><label class="text-xs text-slate-400">Nama Lengkap</label><input id="eu-nama" value="${esc(u.nama)}" required class="w-full mt-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl" /></div>
-      <div><label class="text-xs text-slate-400">NIM / NIDN</label><input id="eu-nim" value="${esc(u.nim_nidn || '')}" class="w-full mt-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl" /></div>
-      <div class="grid grid-cols-3 gap-2">
-        <div><label class="text-xs text-slate-400">Role</label>
-          <select id="eu-role" class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl">
-            <option value="mahasiswa" ${u.role==='mahasiswa'?'selected':''}>Mahasiswa</option>
-            <option value="dosen" ${u.role==='dosen'?'selected':''}>Dosen</option>
-            <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
-          </select>
-        </div>
-        <div><label class="text-xs text-slate-400">Prodi</label>
-          <select id="eu-prodi" class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl">
-            <option value="">-</option>
-            ${cache.prodi.map(p => `<option value="${p.id}" ${u.prodi_id===p.id?'selected':''}>${esc(p.kode_prodi)}</option>`).join('')}
-          </select>
-        </div>
-        <div><label class="text-xs text-slate-400">Kelas</label>
-          <select id="eu-kelas" class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl">
-            <option value="">-</option>
-            <option value="A" ${u.kelas==='A'?'selected':''}>A</option>
-            <option value="B" ${u.kelas==='B'?'selected':''}>B</option>
-            <option value="C" ${u.kelas==='C'?'selected':''}>C</option>
-          </select>
-        </div>
-      </div>
-      <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl mt-2">Simpan Perubahan</button>
-    </form>
-  `);
-  document.getElementById('f-edit-user').onsubmit = async (e) => {
-    e.preventDefault();
-    const { error } = await sb.from('anggota').update({
-      nama: document.getElementById('eu-nama').value.trim(),
-      nim_nidn: document.getElementById('eu-nim').value.trim() || null,
-      role: document.getElementById('eu-role').value,
-      prodi_id: document.getElementById('eu-prodi').value ? Number(document.getElementById('eu-prodi').value) : null,
-      kelas: document.getElementById('eu-kelas').value || null
-    }).eq('id', id);
-    if (error) return showToast(error.message, true);
-    closeModal();
-    showToast('Data pengguna diperbarui.');
-    loadRoleData();
-  };
-};
-
-// DIALOG KONFIRMASI WAJIB SEBELUM VERIFIKASI USER
-window.modalKonfirmasiVerifikasi = function(id) {
-  const u = cache.anggota.find(a => a.id === id);
-  const cards = cache.kartu.filter(k => k.anggota_id === id);
-  openModal('Konfirmasi Kesesuaian Data User', `
-    <div class="space-y-4 text-sm">
-      <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-1.5 text-xs">
-        <div><span class="text-slate-400">Nama:</span> <strong class="text-white">${esc(u.nama)}</strong></div>
-        <div><span class="text-slate-400">Email:</span> <span class="text-slate-200">${esc(u.email)}</span></div>
-        <div><span class="text-slate-400">NIM / NIDN:</span> <strong class="text-white">${esc(u.nim_nidn || '⚠️ KOSONG')}</strong></div>
-        <div><span class="text-slate-400">Role / Prodi / Kelas:</span> <strong class="text-blue-400 uppercase">${esc(u.role)} • ${esc(u.prodi?.kode_prodi || '-')} ${esc(u.kelas || '')}</strong></div>
-        <div><span class="text-slate-400">Kartu RFID Tertaut:</span> <strong class="text-emerald-400 font-mono">${cards.map(c => c.uid_kartu).join(', ') || '⚠️ BELUM ADA KARTU'}</strong></div>
-      </div>
-      <p class="font-semibold text-amber-300 text-center">Apakah data mahasiswa/dosen di atas sudah diperiksa dan dipastikan benar?</p>
-      <div class="grid grid-cols-2 gap-3">
-        <button type="button" onclick="closeModal(); modalEditUser('${id}')" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl">Belum, Edit Dulu</button>
-        <button type="button" onclick="konfirmasiVerifikasiFinal('${id}')" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl">Ya, Data Benar &amp; Aktifkan</button>
-      </div>
-    </div>
-  `);
-};
-
-window.konfirmasiVerifikasiFinal = async function(id) {
-  const { error } = await sb.from('anggota').update({ status_verifikasi: 'VERIFIED' }).eq('id', id);
-  if (error) return showToast(error.message, true);
-  closeModal();
-  showToast('Akun user resmi diverifikasi dan aktif untuk presensi!');
-  loadRoleData();
-};
-
-window.aksiTerapkanPaket = async function() {
-  const prodiId = Number(document.getElementById('pkg-prodi').value);
-  const kelas = document.getElementById('pkg-kelas').value;
-  const { data, error } = await sb.rpc('terapkan_paket_matkul', { p_prodi_id: prodiId, p_kelas: kelas });
-  if (error) return showToast(error.message, true);
-  showToast(`${data} mata kuliah paket berhasil ditambahkan.`);
-  loadRoleData();
-};
-
-window.modalFormMatkul = function(id) {
-  const m = id ? cache.matkul.find(x => x.id === id) : {};
-  const dosenList = cache.anggota.filter(a => a.role === 'dosen');
-  openModal(id ? 'Edit Mata Kuliah' : 'Tambah Mata Kuliah', `
-    <form id="f-matkul" class="space-y-3 text-sm">
-      <div><label class="text-xs text-slate-400">Nama Mata Kuliah</label><input id="mk-nama" value="${esc(m.nama_matkul || '')}" required class="w-full mt-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl" /></div>
-      <div class="grid grid-cols-2 gap-2">
-        <div><label class="text-xs text-slate-400">Prodi</label>
-          <select id="mk-prodi" class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl">
-            ${cache.prodi.map(p => `<option value="${p.id}" ${m.prodi_id===p.id?'selected':''}>${esc(p.kode_prodi)}</option>`).join('')}
-          </select>
-        </div>
-        <div><label class="text-xs text-slate-400">Kelas</label>
-          <select id="mk-kelas" class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl">
-            <option value="A" ${m.kelas==='A'?'selected':''}>A</option>
-            <option value="B" ${m.kelas==='B'?'selected':''}>B</option>
-            <option value="C" ${m.kelas==='C'?'selected':''}>C</option>
-          </select>
-        </div>
-      </div>
-      <div class="grid grid-cols-3 gap-2">
-        <div><label class="text-xs text-slate-400">Hari</label>
-          <select id="mk-hari" class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl">
-            ${[1,2,3,4,5,6,7].map(h => `<option value="${h}" ${m.hari===h?'selected':''}>${HARI_NAMA[h]}</option>`).join('')}
-          </select>
-        </div>
-        <div><label class="text-xs text-slate-400">Jam Mulai</label><input id="mk-mulai" type="time" value="${esc((m.jam_mulai||'08:00').slice(0,5))}" required class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl" /></div>
-        <div><label class="text-xs text-slate-400">Jam Selesai</label><input id="mk-selesai" type="time" value="${esc((m.jam_selesai||'10:30').slice(0,5))}" required class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl" /></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div><label class="text-xs text-slate-400">Dosen Pengampu</label>
-          <select id="mk-dosen" class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl">
-            <option value="">-- Pilih Dosen --</option>
-            ${dosenList.map(d => `<option value="${d.id}" ${m.dosen_id===d.id?'selected':''}>${esc(d.nama)}</option>`).join('')}
-          </select>
-        </div>
-        <div><label class="text-xs text-slate-400">Ruangan</label>
-          <select id="mk-ruang" class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl">
-            <option value="">-- Pilih Ruangan --</option>
-            ${cache.ruangan.map(r => `<option value="${r.id}" ${m.ruangan_id===r.id?'selected':''}>${esc(r.nama_ruangan)}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div><label class="text-xs text-slate-400">Toleransi (Menit)</label><input id="mk-tol" type="number" value="${m.toleransi_menit ?? 15}" required class="w-full mt-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl" /></div>
-        <div><label class="text-xs text-slate-400">Cover Gambar</label>
-          <select id="mk-img" class="w-full mt-1 px-2 py-2 bg-slate-950 border border-slate-700 rounded-xl">
-            ${GAMBAR_MATKUL.map(g => `<option value="${g}" ${m.gambar_url===g?'selected':''}>${g}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-      <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl mt-2">Simpan Mata Kuliah</button>
-    </form>
-  `);
-  document.getElementById('f-matkul').onsubmit = async (e) => {
-    e.preventDefault();
-    const payload = {
-      nama_matkul: document.getElementById('mk-nama').value.trim(),
-      prodi_id: Number(document.getElementById('mk-prodi').value),
-      kelas: document.getElementById('mk-kelas').value,
-      hari: Number(document.getElementById('mk-hari').value),
-      jam_mulai: document.getElementById('mk-mulai').value,
-      jam_selesai: document.getElementById('mk-selesai').value,
-      dosen_id: document.getElementById('mk-dosen').value || null,
-      ruangan_id: document.getElementById('mk-ruang').value ? Number(document.getElementById('mk-ruang').value) : null,
-      toleransi_menit: Number(document.getElementById('mk-tol').value),
-      gambar_url: document.getElementById('mk-img').value
-    };
-    const q = id ? sb.from('mata_kuliah').update(payload).eq('id', id) : sb.from('mata_kuliah').insert(payload);
-    const { error } = await q;
-    if (error) return showToast(error.message, true);
-    closeModal();
-    showToast('Jadwal mata kuliah disimpan.');
-    loadRoleData();
-  };
-};
-
-window.hapusMatkul = async function(id) {
-  if (!confirm('Hapus mata kuliah ini?')) return;
-  const { error } = await sb.from('mata_kuliah').delete().eq('id', id);
-  if (error) return showToast(error.message, true);
-  loadRoleData();
-};
-
-window.modalProdi = function(id) {
-  const p = id ? cache.prodi.find(x => x.id === id) : {};
-  openModal(id ? 'Edit Prodi' : 'Tambah Prodi', `
-    <form id="f-prodi" class="space-y-3 text-sm">
-      <div><label class="text-xs text-slate-400">Kode Prodi (Misal: TRK)</label><input id="pr-kode" value="${esc(p.kode_prodi || '')}" required class="w-full mt-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl uppercase" /></div>
-      <div><label class="text-xs text-slate-400">Nama Program Studi</label><input id="pr-nama" value="${esc(p.nama_prodi || '')}" required class="w-full mt-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl" /></div>
-      <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl">Simpan Prodi</button>
-    </form>
-  `);
-  document.getElementById('f-prodi').onsubmit = async (e) => {
-    e.preventDefault();
-    const payload = { kode_prodi: document.getElementById('pr-kode').value.trim().toUpperCase(), nama_prodi: document.getElementById('pr-nama').value.trim() };
-    const q = id ? sb.from('prodi').update(payload).eq('id', id) : sb.from('prodi').insert(payload);
-    const { error } = await q;
-    if (error) return showToast(error.message, true);
-    closeModal();
-    loadRoleData();
-  };
-};
-
-window.hapusProdi = async function(id) {
-  if (!confirm('Hapus prodi ini?')) return;
-  const { error } = await sb.from('prodi').delete().eq('id', id);
-  if (error) return showToast(error.message, true);
-  loadRoleData();
-};
-
-window.modalRuangan = function(id) {
-  const r = id ? cache.ruangan.find(x => x.id === id) : {};
-  openModal(id ? 'Edit Ruangan' : 'Tambah Ruangan', `
-    <form id="f-ruang" class="space-y-3 text-sm">
-      <div><label class="text-xs text-slate-400">Kode Ruangan</label><input id="rg-kode" value="${esc(r.kode_ruangan || '')}" required class="w-full mt-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl uppercase" /></div>
-      <div><label class="text-xs text-slate-400">Nama Ruangan</label><input id="rg-nama" value="${esc(r.nama_ruangan || '')}" required class="w-full mt-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl" /></div>
-      <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl">Simpan Ruangan</button>
-    </form>
-  `);
-  document.getElementById('f-ruang').onsubmit = async (e) => {
-    e.preventDefault();
-    const payload = { kode_ruangan: document.getElementById('rg-kode').value.trim().toUpperCase(), nama_ruangan: document.getElementById('rg-nama').value.trim() };
-    const q = id ? sb.from('ruangan').update(payload).eq('id', id) : sb.from('ruangan').insert(payload);
-    const { error } = await q;
-    if (error) return showToast(error.message, true);
-    closeModal();
-    loadRoleData();
-  };
-};
-
-window.hapusRuangan = async function(id) {
-  if (!confirm('Hapus ruangan ini?')) return;
-  const { error } = await sb.from('ruangan').delete().eq('id', id);
-  if (error) return showToast(error.message, true);
-  loadRoleData();
-};
-
-init();
-</script>
+  <div class="toast-container" id="toast" aria-live="polite" aria-label="Notifikasi"></div>
 </body>
 </html>
