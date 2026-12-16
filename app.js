@@ -4,9 +4,9 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const STATUS = ['HADIR_AWAL', 'TEPAT_WAKTU', 'TERLAMBAT', 'IZIN', 'SAKIT', 'ALPHA'];
 const IMG = ['rangkaian_digital', 'pemrograman_web', 'pemrograman_berorientasi_obyek', 'mikroprosesor', 'organisasi_dan_arsitektur_komputer', 'administrator_jaringan', 'telekomunikasi'];
-const MENU = { mahasiswa: ['Dashboard', 'Portal Saya', 'Mata Kuliah'], dosen: ['Dashboard', 'Portal Saya', 'Mata Kuliah'], admin: ['Dashboard', 'Portal Saya', 'Mata Kuliah', 'Anggota', 'Registrasi RFID', 'Log Presensi'] };
+const MENU = { mahasiswa: ['Dashboard', 'Portal Saya', 'Mata Kuliah'], dosen: ['Dashboard', 'Portal Saya', 'Mata Kuliah'], admin: ['Dashboard', 'Portal Saya', 'Mata Kuliah', 'Anggota', 'Registrasi RFID', 'Log Presensi', 'Monitor Scan'] };
 
-let db, me, role, page = 'Dashboard', D = { prodi: [], ruangan: [], matkul: [], ringkas: [], kartu: [], anggota: [] }, last = '', q = '', fRole = '', busy = false, shownPage, heroAt = 0, flipped = false, dual = 'galeri';
+let db, me, role, page = 'Dashboard', D = { prodi: [], ruangan: [], matkul: [], ringkas: [], kartu: [], anggota: [], scan: [] }, last = '', q = '', fRole = '', busy = false, shownPage, heroAt = 0, flipped = false, dual = 'galeri';
 
 const toast = (msg, err) => {
   const el = document.createElement('div');
@@ -58,6 +58,7 @@ async function load() {
   };
   if (me.role === 'admin') Object.assign(req, {
     anggota: all('anggota', 'nama'),
+    scan: db.from('log_scan_rfid').select('*').order('waktu_scan', { ascending: false }).limit(300),
     set: db.from('pengaturan_sistem').select('*').eq('id', 1).single(),
     log: db.from('presensi').select('*').order('tanggal', { ascending: false }).order('waktu_masuk', { ascending: false }).limit(1000)
   });
@@ -65,6 +66,7 @@ async function load() {
   const res = await Promise.all(Object.values(req));
   res.forEach((r, i) => { if (r.error) console.warn(keys[i], r.error.message); else D[keys[i]] = r.data; });
   me = D.me || me;
+  if (me.role !== 'admin') role = MENU[me.role] ? me.role : 'mahasiswa';
   try { localStorage.setItem('snap', JSON.stringify({ me, kartu: D.kartu, prodi: D.prodi })); } catch {}
   render();
 }
@@ -177,7 +179,7 @@ const actions = {
     const a = find('anggota', id);
     const v = await modal('Ubah anggota', field('nama', 'Nama', a.nama) + field('role', 'Role', a.role, '', Object.keys(MENU).map(r => [r, r])) + `<label>NIM/NIDN<input class="input" name="nim_nidn" value="${esc(a.nim_nidn)}"></label>` + field('prodi_id', 'Program studi', a.prodi_id, '', [['', '-'], ...prodiOpts()]) + field('kelas', 'Kelas', a.kelas, '', [['', '-'], ...kelasOpts]) + field('status_verifikasi', 'Status Akses', a.status_verifikasi, '', [['PENDING', 'PENDING'], ['VERIFIED', 'VERIFIED']]));
     if (!v) return;
-    for (const k of ['nim_nidn', 'prodi_id', 'kelas']) v[k] = v.role === 'admin' ? null : v[k] || null;
+    for (const k of ['nim_nidn', 'prodi_id', 'kelas']) v[k] = v.role === 'admin' || (k === 'kelas' && v.role === 'dosen') ? null : v[k] || null;
     if (v.status_verifikasi === 'VERIFIED' && a.status_verifikasi !== 'VERIFIED' && !await modal('Konfirmasi verifikasi', '<p>Apakah data mahasiswa/dosen ini sudah benar?</p>', 'Ya, verifikasi')) return;
     await run(db.from('anggota').update(v).eq('id', id), 'Anggota disimpan');
   },
@@ -236,6 +238,7 @@ function bind() {
     if (e.target.id !== 'profil') return;
     e.preventDefault();
     const v = Object.fromEntries(new FormData(e.target));
+    if (v.role === 'dosen') v.kelas = null;
     document.activeElement.blur();
     await run(db.from('anggota').update(v).eq('id', me.id), 'Profil disimpan');
   });
@@ -306,7 +309,7 @@ function tick() {
   const img = box.querySelector('img'), src = m ? imgOf(m) : '/kampus.jpg';
   if (img.getAttribute('src') !== src) img.src = src;
 }
-const radar = () => `<section class="radar" id="radar"><img alt=""><div><span class="clock"></span><h2></h2><p></p><progress max="100" aria-label="Jalannya perkuliahan"></progress><span class="badge"></span><div class="row">${btn('hero', '&lt;', -1)}${btn('hero', '&gt;', 1)}</div></div></section>`;
+const radar = () => `<section class="radar" id="radar"><img alt=""><div><img class="seal" src="/logo-polnes.png" alt="Logo Polnes"><span class="clock"></span><h2></h2><p></p><progress max="100" aria-label="Jalannya perkuliahan"></progress><span class="badge"></span><div class="row">${btn('hero', '&lt;', -1)}${btn('hero', '&gt;', 1)}</div></div></section>`;
 
 views.Dashboard = () => {
   let rows = [...D.ringkas].reverse();
@@ -343,16 +346,21 @@ function flip() {
 actions.flip = () => { flipped = !flipped; flip(); };
 
 views['Portal Saya'] = () => {
-  const admin = me.role === 'admin', verified = me.status_verifikasi === 'VERIFIED';
+  const admin = me.role === 'admin', verified = me.status_verifikasi === 'VERIFIED', dsn = me.role === 'dosen';
   const cards = D.kartu.filter(k => k.anggota_id === me.id);
-  const filled = !!(me.nama && (admin || (me.nim_nidn && me.prodi_id && (me.role === 'dosen' || me.kelas))));
-  const steps = [['Masuk dengan Google', true], ['Lengkapi profil', filled], ['Verifikasi admin', verified]];
+  const filled = !!(me.nama && (admin || (me.nim_nidn && me.prodi_id && (dsn || me.kelas))));
+  const steps = [['Lengkapi data profil', filled], ['Verifikasi oleh Admin', verified], ['Kartu RFID aktif', cards.length > 0]];
+  const done = steps.filter(s => s[1]).length;
   const slots = [0, 1, 2].map(i => `<div class="slot">${cards[i] ? `<span class="mono">${esc(cards[i].uid_kartu)}</span> ${esc(cards[i].keterangan || 'Aktif')}` : `Slot ${i + 1} kosong`}</div>`).join('');
+  const info = [[dsn ? 'NIDN / NIP' : admin ? 'Nomor induk' : 'NIM', admin ? 'Tidak diperlukan' : me.nim_nidn || 'Belum diisi'], ['Status Sinkronisasi', D.me ? 'Tersinkron' : 'Salinan tersimpan'], ['Status Akses', verified ? 'Terverifikasi' : 'Menunggu Verifikasi Admin'], ['Email Gmail', me.email]];
   const ktm = `<div class="scene"><div class="flip">
-    <div class="face"><img src="/logo-polnes.png" alt="Logo Polnes" class="logo"><h2>${esc(me.nama)}</h2><p class="mono">${esc(admin ? me.email : me.nim_nidn || 'NIM/NIDN belum diisi')}</p><p>Role: ${esc(me.role)}${admin ? '' : `, ${esc(find('prodi', me.prodi_id)?.kode_prodi || '-')} ${esc(me.kelas)}`}</p><p>Status Akses: ${verified ? 'Terverifikasi' : 'Menunggu Verifikasi Admin'}</p>${btn('flip', 'Balik Kartu')}</div>
+    <div class="face"><div class="kh"><img src="/logo-polnes.png" alt="Logo Polnes"><div><strong>KARTU IDENTITAS ${admin ? 'ADMINISTRATOR' : dsn ? 'DOSEN' : 'MAHASISWA'}</strong><p>Politeknik Negeri Samarinda</p></div></div><h1>${esc(me.nama)}</h1><dl class="info">${info.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${btn('flip', 'Balik Kartu')}</div>
     <div class="face rear"><h2>Kartu RFID</h2>${slots}<p>Tap masuk dibuka 30 menit sebelum kuliah. Tap pulang setelah minimal 30 menit di kelas.</p>${btn('flip', 'Balik Kartu')}</div></div></div>`;
-  const check = card('Checklist aktivasi', steps.map(([t, ok]) => `<p>${ok ? '✅' : '⬜'} ${t}</p>`).join(''));
-  const form = card('Profil', `<ol class="steps">${steps.map(([t, ok]) => `<li class="${ok ? 'done' : ''}">${t}</li>`).join('')}</ol><form id="profil">${field('nama', 'Nama lengkap', me.nama)}${admin ? '' : field('nim_nidn', 'NIM/NIDN', me.nim_nidn) + field('prodi_id', 'Program studi', me.prodi_id, '', prodiOpts()) + (me.role === 'mahasiswa' ? field('kelas', 'Kelas', me.kelas, '', kelasOpts) : '')}<button class="btn">Simpan profil</button></form>`);
+  const check = card('Checklist Aktivasi Presensi', `<div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemax="3"><i style="width:${done / 3 * 100}%"></i></div><ol class="todo">${steps.map(([t, ok]) => `<li>${t} ${ok ? '✅' : '⬜'}</li>`).join('')}</ol>`);
+  const stepper = `<ol class="steps">${[['Data Profil', filled], ['Menunggu Verifikasi Admin', verified], ['Kartu RFID Aktif', cards.length > 0]].map(([t, ok], i) => `<li class="${ok ? 'done' : ''}">${i + 1}. ${t}</li>`).join('')}</ol>`;
+  const roleField = admin ? '' : verified ? `<p>Role: ${esc(me.role)} (terkunci setelah terverifikasi)</p>` : field('role', 'Status Akademik / Role', me.role, '', [['mahasiswa', 'Mahasiswa'], ['dosen', 'Dosen']]);
+  const ids = admin ? '' : `<label><span id="idLabel">${dsn ? 'NIDN / NIP' : 'NIM'}</span><input class="input" name="nim_nidn" value="${esc(me.nim_nidn)}" required></label>${field('prodi_id', 'Program Studi', me.prodi_id, '', prodiOpts())}<div id="kelasBox" ${dsn ? 'hidden' : ''}><label>Kelas<select class="input" name="kelas" ${dsn ? 'disabled' : ''}>${opts(kelasOpts, me.kelas)}</select></label></div>`;
+  const form = card('Profil', `${stepper}<form id="profil">${field('nama', 'Nama lengkap', me.nama)}${roleField}${ids}<button class="btn">Simpan profil</button></form>`);
   return `<div class="grid2" style="align-items:start"><div style="display:grid;gap:18px">${ktm}${check}</div>${form}</div>`;
 };
 
@@ -510,10 +518,53 @@ motion = () => {
   });
 };
 
+// ---------- Monitor Scan ----------
+let scanFilter = 'semua';
+const OK_CODES = ['HADIR_AWAL', 'TEPAT_WAKTU', 'TERLAMBAT', 'PULANG', 'KARTU_TERTAUT'];
+function diagnose() {
+  const all = D.scan.map(r => ({ r, t: Date.parse(r.waktu_scan) }));
+  return all.map(({ r, t }) => {
+    const repeat = all.filter(x => x.r.uid_kartu === r.uid_kartu && x.t <= t && t - x.t <= 3e5).length > 2;
+    const kind = r.kode_hasil === 'SUDAH_SCAN' || repeat ? 'spam' : OK_CODES.includes(r.kode_hasil) || r.berhasil ? 'ok' : 'bad';
+    return { ...r, kind };
+  });
+}
+views['Monitor Scan'] = () => {
+  const list = diagnose(), spam = list.filter(r => r.kind === 'spam' && new Date(r.waktu_scan).toLocaleDateString('en-CA') === today());
+  const rows = list.filter(r => scanFilter === 'semua' || (scanFilter === 'ok' ? r.kind === 'ok' : r.kind !== 'ok'));
+  const badge = r => r.kind === 'ok' ? '<span class="tag">BERHASIL</span>' : r.kind === 'spam' ? '<span class="tag spam">⚠️ SPAM / TAP BERULANG</span>' : `<span class="tag bad">DITOLAK / MASALAH</span>`;
+  const warn = spam.length ? `<section class="card warn" role="alert"><strong>⚠️ Terdeteksi ${spam.length} tap berulang hari ini.</strong><p>UID: ${[...new Set(spam.map(r => r.uid_kartu))].map(esc).join(', ')}</p></section>` : '';
+  return warn + card('Monitor Scan langsung', `<div class="row">${[['semua', 'Semua Aktivitas'], ['masalah', 'Hanya Spam / Bermasalah'], ['ok', 'Hanya Berhasil']].map(([v, t]) => btn('scanf', t, v, 'chip' + (scanFilter === v ? '' : ' ghost'))).join('')}${btn('clean', 'Bersihkan Log Lama', '', 'danger')}</div>` + table(['Waktu', 'Nama', 'Role', 'UID', 'Mata kuliah', 'Mode', 'Diagnosis', 'Pesan'], rows.map(r => `<tr><td class="mono">${jam(r.waktu_scan)}<br><small>${esc(new Date(r.waktu_scan).toLocaleDateString('id-ID'))}</small></td><td>${esc(r.nama_terdeteksi || 'Kartu Tidak Dikenal')}</td><td>${esc(r.role_terdeteksi || '-')}</td><td class="mono">${esc(r.uid_kartu)}</td><td>${esc(r.matkul_nama || '-')}</td><td>${esc(r.mode_scan)}</td><td>${badge(r)}</td><td>${esc(r.kode_hasil)}<br><small>${esc(r.pesan_lcd)}</small></td></tr>`)));
+};
+actions.scanf = v => { scanFilter = v; render(); };
+actions.clean = async () => {
+  if (!await modal('Bersihkan log lama?', '<p>Semua log scan sebelum hari ini akan dihapus permanen. Rekap presensi tidak berubah.</p>', 'Hapus log')) return;
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  const { data, error } = await db.from('log_scan_rfid').delete().lt('waktu_scan', start.toISOString()).select('id');
+  if (error) toast(error.message, true); else toast(`${data.length} log dihapus`);
+  await load();
+};
+const motion2 = motion;
+motion = () => {
+  motion2();
+  if (me.role === 'admin') db.channel('scan-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'log_scan_rfid' }, ({ new: row }) => {
+    D.scan = [row, ...D.scan.filter(x => x.id !== row.id)].slice(0, 300);
+    if (page === 'Monitor Scan') render();
+  }).subscribe();
+  $('#main').addEventListener('change', e => {
+    if (e.target.name !== 'role' || !e.target.closest('#profil')) return;
+    const dsn = e.target.value === 'dosen';
+    $('#idLabel').textContent = dsn ? 'NIDN / NIP' : 'NIM';
+    $('#kelasBox').hidden = dsn;
+    $('#kelasBox select').disabled = dsn;
+  });
+};
+
 (async () => {
   let saved;
   try { saved = localStorage.getItem('theme'); } catch {}
-  theme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  theme(saved || 'light');
   $('#theme').onclick = () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   try {
     const cfg = await (await fetch('/api/config')).json();

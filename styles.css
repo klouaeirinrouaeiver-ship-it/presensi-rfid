@@ -103,3 +103,27 @@ dialog#palette{width:min(560px,94vw);margin-top:10vh;padding:12px}#pq{width:100%
 @media print{:root,:root[data-theme=dark]{--ink:#000;--card:#fff;--line:#bbb;--mute:#333;color-scheme:light}
 body{background:#fff}.top,.bottom,#theme,#toasts,.drawer,.backdrop,.btn,.noprint,#log th:last-child,#log td:last-child{display:none!important}
 main{max-width:none;padding:0}.card{box-shadow:none;border:0;padding:6px}.scroll{overflow:visible}table{white-space:normal;font-size:9pt}.reveal *{animation:none!important}}
+
+/* Tahap 3: bright frosted */
+:root{--veil:linear-gradient(rgba(241,247,243,.9),rgba(241,247,243,.9))}
+:root[data-theme=dark]{--card:#11191E;--line:#23343a;--veil:linear-gradient(rgba(9,15,19,.93),rgba(9,15,19,.93))}
+body{background:url('/kampus.jpg') center/cover fixed;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--veil);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card{border-radius:20px;border:1px solid rgba(17,101,48,.12);box-shadow:0 10px 30px -10px rgba(15,23,42,.08),0 2px 6px -2px rgba(15,23,42,.05)}
+:root[data-theme=dark] .card{border-color:var(--line)}
+.btn,.input{border-radius:12px;transition:background .2s,border-color .2s,transform .15s}.btn:active{transform:scale(.97)}
+.radar{min-height:300px;border-radius:24px;box-shadow:0 18px 40px -18px rgba(7,39,23,.5)}
+.radar>div{min-height:300px;padding:28px 28px 34px;background:linear-gradient(90deg,rgba(5,35,20,.96) 0%,rgba(10,70,40,.82) 48%,rgba(10,70,40,.2) 100%)}
+.radar h2{font-size:clamp(1.3rem,3vw,2rem);max-width:70%}
+.radar .seal{position:absolute;top:18px;right:18px;width:60px;height:60px;padding:8px;box-sizing:border-box;background:#fff;border-radius:16px}
+.radar progress{position:absolute;left:0;bottom:0;height:8px}
+.face{background:linear-gradient(135deg,#072717,#125432);box-shadow:0 20px 40px -18px rgba(7,39,23,.6)}
+.kh{display:flex;gap:12px;align-items:center}.kh img{width:52px;height:52px}.kh p{margin:0;font-size:.75rem}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}.info dt{font-size:.7rem;color:#a9d3b9}.info dd{margin:2px 0 0;font-weight:800;font-size:.85rem;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#116530,#34a36b);animation:fill 1s cubic-bezier(.22,1,.36,1)}
+@keyframes fill{from{width:0}}
+.todo{padding-left:20px;list-style:decimal}.todo li{margin:8px 0}
+.tag.spam{background:#ff8a00;color:#1f1200;box-shadow:0 0 12px #ff8a0099}.tag.bad{background:#fde0dd;color:#92180f}
+.warn{border:2px solid #ff8a00}
+#main tbody tr{transition:background .2s}#main tbody tr:hover{background:rgba(17,101,48,.06)}
