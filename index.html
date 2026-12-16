@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@3/dist/tailwind.min.css" />
   <link rel="stylesheet" href="/styles.css" />
   <script type="module" src="/app.js" defer></script>
 </head>
@@ -30,7 +31,7 @@
           <div class="nav-section-title" id="nav-section-main">Menu Utama</div>
           <div class="nav-items" id="nav-items" role="tablist" aria-label="Tab navigasi peran"></div>
         </div>
-        <div class="nav-section" id="preview-section" style="display: none;">
+        <div class="nav-section hidden" id="preview-section">
           <div class="nav-section-title">Mode Preview</div>
           <div class="preview-mode" role="group" aria-label="Mode preview admin">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -72,7 +73,7 @@
         <span class="header-title">POLNES SmartAttend</span>
       </div>
       <div class="header-actions">
-        <div class="user-menu" id="header-user" role="menubar" style="display: none;">
+        <div class="user-menu hidden" id="header-user" role="menubar">
           <button class="user-menu-trigger" id="userMenuTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Menu pengguna">
             <div class="user-avatar" id="userAvatar" aria-hidden="true"></div>
             <div class="user-info">
@@ -100,7 +101,7 @@
         <p>Memuat sistem presensi...</p>
       </div>
 
-      <section id="view-login" class="login-page" aria-labelledby="login-title" style="display: none;">
+      <section id="view-login" class="login-page hidden" aria-labelledby="login-title">
         <div class="login-card">
           <div class="login-logo" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -109,7 +110,7 @@
           </div>
           <h1 class="login-title" id="login-title">POLNES SmartAttend</h1>
           <p class="login-subtitle">Sistem Informasi Kehadiran Akademik</p>
-          <div id="login-error" class="form-error" role="alert" style="display: none;"></div>
+          <div id="login-error" class="form-error hidden" role="alert"></div>
           <button type="button" class="google-btn" id="btn-login-google" aria-label="Login dengan akun Google">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -123,7 +124,7 @@
         </div>
       </section>
 
-      <section id="view-pending" class="pending-view" aria-labelledby="pending-title" style="display: none;">
+      <section id="view-pending" class="pending-view hidden" aria-labelledby="pending-title">
         <div class="pending-profile-card">
           <h2 class="pending-title" id="pending-title">Lengkapi Profil Anda</h2>
           <p class="pending-subtitle">Data ini diperlukan untuk verifikasi akun dan sinkronisasi kartu RFID. Silakan isi dengan benar sesuai KTM/NIDN.</p>
@@ -164,7 +165,7 @@
         </div>
       </section>
 
-      <section id="view-app" class="dashboard-view" aria-labelledby="dashboard-title" style="display: none;">
+      <section id="view-app" class="dashboard-view hidden" aria-labelledby="dashboard-title">
         <header class="page-header">
           <div>
             <h1 class="page-title" id="dashboard-title">Dashboard</h1>
@@ -181,7 +182,7 @@
 
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
 
-  <div class="modal-overlay" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="display: none;">
+  <div class="modal-overlay hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal" role="document">
       <div class="modal-header">
         <h2 class="modal-title" id="modal-title"></h2>
