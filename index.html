@@ -1,203 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="POLNES SmartAttend - Sistem Informasi Kehadiran Akademik berbasis RFID untuk Politeknik Negeri Sambas" />
-  <meta name="theme-color" content="#080B12" />
-  <title>POLNES SmartAttend | Sistem Informasi Kehadiran Akademik</title>
-  <link rel="icon" href="/logo-polnes.png" />
-  <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@3/dist/tailwind.min.css" />
-  <link rel="stylesheet" href="/styles.css" />
-  <script type="module" src="/app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POLNES SmartAttend</title>
+<link rel="icon" href="/logo-polnes.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="app" id="app">
-    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Navigasi utama">
-      <div class="sidebar-header">
-        <div class="sidebar-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-          </svg>
-        </div>
-        <span class="sidebar-title">POLNES SmartAttend</span>
-      </div>
-      <nav class="sidebar-nav" aria-label="Menu navigasi">
-        <div class="nav-section">
-          <div class="nav-section-title" id="nav-section-main">Menu Utama</div>
-          <div class="nav-items" id="nav-items" role="tablist" aria-label="Tab navigasi peran"></div>
-        </div>
-        <div class="nav-section hidden" id="preview-section">
-          <div class="nav-section-title">Mode Preview</div>
-          <div class="preview-mode" role="group" aria-label="Mode preview admin">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            <span class="preview-mode-text">Preview sebagai: </span>
-            <select id="admin-preview-select" aria-label="Pilih peran untuk preview" class="visually-hidden">
-              <option value="">Admin (Normal)</option>
-              <option value="mahasiswa">Mahasiswa</option>
-              <option value="dosen">Dosen</option>
-            </select>
-          </div>
-        </div>
-      </nav>
-      <div class="sidebar-footer">
-        <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center;">
-          v2.0.0 · POLNES JTI
-        </div>
-      </div>
-    </aside>
+<button id="theme" class="btn ghost" aria-label="Ganti mode terang atau gelap">◐</button>
 
-    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
-
-    <header class="header" role="banner">
-      <div class="header-brand">
-        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
-        <div class="header-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-          </svg>
-        </div>
-        <span class="header-title">POLNES SmartAttend</span>
-      </div>
-      <div class="header-actions">
-        <div class="user-menu hidden" id="header-user" role="menubar">
-          <button class="user-menu-trigger" id="userMenuTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Menu pengguna">
-            <div class="user-avatar" id="userAvatar" aria-hidden="true"></div>
-            <div class="user-info">
-              <span class="user-name" id="hdr-nama"></span>
-              <span class="user-role" id="hdr-role"></span>
-            </div>
-          </button>
-          <div class="user-menu-dropdown" id="userMenuDropdown" role="menu" aria-label="Opsi pengguna">
-            <button class="dropdown-item" id="btn-logout" role="menuitem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-              <span>Keluar</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <main class="main-content" id="mainContent" role="main">
-      <div id="view-loading" class="loading-view" role="status" aria-live="polite">
-        <div class="loading-spinner" aria-hidden="true"></div>
-        <p>Memuat sistem presensi...</p>
-      </div>
-
-      <section id="view-login" class="login-page hidden" aria-labelledby="login-title">
-        <div class="login-card">
-          <div class="login-logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
-          </div>
-          <h1 class="login-title" id="login-title">POLNES SmartAttend</h1>
-          <p class="login-subtitle">Sistem Informasi Kehadiran Akademik</p>
-          <div id="login-error" class="form-error hidden" role="alert"></div>
-          <button type="button" class="google-btn" id="btn-login-google" aria-label="Login dengan akun Google">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-            </svg>
-            <span>Masuk dengan Google</span>
-          </button>
-          <p class="login-footer">Politeknik Negeri Sambas — Jurusan Teknologi Informasi</p>
-        </div>
-      </section>
-
-      <section id="view-pending" class="pending-view hidden" aria-labelledby="pending-title">
-        <div class="pending-profile-card">
-          <h2 class="pending-title" id="pending-title">Lengkapi Profil Anda</h2>
-          <p class="pending-subtitle">Data ini diperlukan untuk verifikasi akun dan sinkronisasi kartu RFID. Silakan isi dengan benar sesuai KTM/NIDN.</p>
-          <form id="form-pending" novalidate>
-            <div class="form-grid">
-              <div class="form-group full-width">
-                <label class="form-label" for="pend-nama">Nama Lengkap <span aria-hidden="true">*</span></label>
-                <input type="text" id="pend-nama" class="form-input" required autocomplete="name" placeholder="Sesuai KTM / NIDN" />
-                <div class="form-error" id="errPendNama"></div>
-              </div>
-              <div class="form-group full-width">
-                <label class="form-label" for="pend-nim">NIM / NIDN <span aria-hidden="true">*</span></label>
-                <input type="text" id="pend-nim" class="form-input" required autocomplete="username" placeholder="Contoh: 256151001 atau 123456789" />
-                <div class="form-error" id="errPendNim"></div>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="pend-prodi">Program Studi <span aria-hidden="true">*</span></label>
-                <select id="pend-prodi" class="form-select" required>
-                  <option value="">-- Pilih Program Studi --</option>
-                </select>
-                <div class="form-error" id="errPendProdi"></div>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="pend-kelas">Kelas</label>
-                <select id="pend-kelas" class="form-select">
-                  <option value="">-- Bukan Mahasiswa / Tanpa Kelas --</option>
-                  <option value="A">Kelas A</option>
-                  <option value="B">Kelas B</option>
-                  <option value="C">Kelas C</option>
-                </select>
-                <div class="form-error" id="errPendKelas"></div>
-              </div>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary">Simpan Profil</button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <section id="view-app" class="dashboard-view hidden" aria-labelledby="dashboard-title">
-        <header class="page-header">
-          <div>
-            <h1 class="page-title" id="dashboard-title">Dashboard</h1>
-            <p class="page-subtitle" id="dashboard-subtitle">Ringkasan kehadiran dan jadwal</p>
-          </div>
-        </header>
-
-        <div class="portal-tabs" id="role-tabs" role="tablist" aria-label="Panel dashboard per peran"></div>
-
-        <div id="tab-content" class="tab-panels" role="tabpanel"></div>
-      </section>
-    </main>
+<section id="login" class="login" hidden>
+  <div class="card login-card">
+    <img src="/logo-polnes.png" alt="Logo Polnes" class="logo big">
+    <h1>POLNES SmartAttend</h1>
+    <p>Sistem Kehadiran Terpadu, Politeknik Negeri Samarinda</p>
+    <button id="google" class="btn">Masuk dengan Google</button>
   </div>
+</section>
 
-  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+<div id="app" hidden>
+  <header class="top">
+    <button id="burger" class="btn ghost" aria-label="Buka menu" aria-expanded="false">☰</button>
+    <img src="/logo-polnes.png" alt="" class="logo">
+    <strong class="brand">POLNES SmartAttend</strong>
+    <nav id="nav" class="nav"></nav>
+    <select id="preview" class="input" aria-label="Mode Pratinjau Role" hidden>
+      <option value="admin">Admin</option><option value="dosen">Dosen</option><option value="mahasiswa">Mahasiswa</option>
+    </select>
+    <button id="focus" class="btn ghost" title="Fokus tampilan">⤢</button>
+    <button id="logout" class="btn ghost">Keluar</button>
+  </header>
+  <div id="backdrop" class="backdrop"></div>
+  <aside id="drawer" class="drawer"></aside>
+  <main id="main"></main>
+</div>
 
-  <div class="modal-overlay hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal" role="document">
-      <div class="modal-header">
-        <h2 class="modal-title" id="modal-title"></h2>
-        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Tutup modal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-      <div class="modal-body" id="modal-body"></div>
-      <div class="modal-footer" id="modal-footer"></div>
-    </div>
-  </div>
-
-  <div class="toast-container" id="toast" aria-live="polite" aria-label="Notifikasi"></div>
+<dialog id="modal" class="card"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script src="/app.js"></script>
 </body>
 </html>
