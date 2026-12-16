@@ -38,7 +38,14 @@ const field = (name, label, val = '', type = 'text', list) => `<label>${label}${
 
 const table = (head, rows) => rows.length
   ? `<div class="scroll"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
-  : '<p>Belum ada data.</p>';
+  : `<div class="empty"><span></span><strong>${(EMPTY[page] || EMPTY.Dashboard)[0]}</strong><p>${(EMPTY[page] || EMPTY.Dashboard)[1]}</p></div>`;
+const EMPTY = {
+  Dashboard: ['Belum ada kehadiran', 'Data muncul setelah kartu di-tap pada jam kuliah.'],
+  'Mata Kuliah': ['Belum ada data', 'Gunakan tombol Tambah untuk mengisi.'],
+  'Registrasi RFID': ['Tidak ada kartu menunggu', 'Aktifkan scan bebas, lalu tempelkan kartu baru.'],
+  'Log Presensi': ['Belum ada presensi', 'Coba ubah filter, atau tunggu tap pertama.'],
+  'Monitor Scan': ['Menunggu tap kartu', 'Setiap tap di alat akan muncul di sini secara langsung.']
+};
 const tag = s => `<span class="tag ${esc(s)}">${esc(String(s ?? '-').replace('_', ' '))}</span>`;
 const jam = t => !t ? '-' : String(t).includes('T') ? new Date(t).toLocaleTimeString('id-ID', { hour12: false }).replace(/\./g, ':') : String(t).slice(0, 8);
 const find = (list, id) => (D[list] || []).find(x => String(x.id) === String(id));
@@ -75,7 +82,7 @@ async function load() {
 }
 
 function courses(list, crud) {
-  if (!list.length) return '<p>Belum ada mata kuliah untuk ditampilkan.</p>';
+  if (!list.length) return `<div class="empty"><span></span><strong>Belum ada mata kuliah</strong><p>${crud ? 'Terapkan paket 7 mata kuliah atau tambahkan satu per satu.' : 'Jadwal akan tampil setelah Admin mengaturnya.'}</p></div>`;
   return `<div class="courses">${list.map(m => {
     const slug = String(m.nama_matkul).toLowerCase().trim().replace(/[^a-z0-9]+/g, '_');
     const img = m.gambar_url || (IMG.includes(slug) ? `/${slug}.jpg` : '/kampus.jpg');
@@ -109,7 +116,7 @@ function render(force) {
   const nav = $('#nav');
   if (nav.dataset.role !== role) { nav.dataset.role = role; nav.innerHTML = '<span class="pill"></span>' + menu; }
   nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.page === page));
-  setHTML($('#bottom'), MENU[role].slice(0, 4).map(p => `<button data-page="${p}" class="${p === page ? 'on' : ''}">${p}</button>`).join(''));
+  setHTML($('#bottom'), MENU[role].slice(0, MENU[role].length > 4 ? 3 : 4).map(p => `<button data-page="${p}" class="${p === page ? 'on' : ''}">${p}</button>`).join('') + (MENU[role].length > 4 ? `<button data-act="more" class="${MENU[role].indexOf(page) > 2 ? 'on' : ''}">Lainnya</button>` : ''));
   movePill();
   setHTML($('#drawer'), menu + '<button data-act="logout">Keluar</button>');
   const html = views[page]();
@@ -272,7 +279,7 @@ function tick() {
   const img = box.querySelector('img'), src = m ? imgOf(m) : '/kampus.jpg';
   if (img.getAttribute('src') !== src) img.src = src;
 }
-const radar = () => `<section class="radar" id="radar"><img alt=""><div><img class="seal" src="/logo-polnes.png" alt="Logo Polnes"><span class="clock"></span><h2></h2><p></p><progress max="100" aria-label="Jalannya perkuliahan"></progress><span class="badge"></span><div class="row">${btn('hero', '&lt;', -1)}${btn('hero', '&gt;', 1)}</div></div></section>`;
+const radar = () => `<section class="radar" id="radar"><img alt=""><div><img class="seal" src="/logo-polnes.png" alt="Logo Polnes"><span class="clock"></span><h2></h2><p></p><progress max="100" aria-label="Jalannya perkuliahan"></progress><span class="badge"></span>${role === 'admin' && !D.matkul.length ? '<button class="btn cta" data-page="Mata Kuliah">Atur jadwal kuliah</button>' : ''}<div class="row">${btn('hero', '&lt;', -1)}${btn('hero', '&gt;', 1)}</div></div></section>`;
 
 views.Dashboard = () => {
   let rows = [...D.ringkas].reverse();
@@ -319,8 +326,8 @@ views['Portal Saya'] = () => {
   const ktm = `<div class="scene"><div class="flip">
     <div class="face"><div class="kh"><img src="/logo-polnes.png" alt="Logo Polnes"><div><strong>KARTU IDENTITAS ${admin ? 'ADMINISTRATOR' : dsn ? 'DOSEN' : 'MAHASISWA'}</strong><p>Politeknik Negeri Samarinda</p></div></div><h1>${esc(me.nama)}</h1><dl class="info">${info.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${btn('flip', 'Balik Kartu')}</div>
     <div class="face rear"><h2>Kartu RFID</h2>${slots}<p>Tap masuk dibuka 30 menit sebelum kuliah. Tap pulang setelah minimal 30 menit di kelas.</p>${btn('flip', 'Balik Kartu')}</div></div></div>`;
-  const check = card('Checklist Aktivasi Presensi', `<div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemax="3"><i style="width:${done / 3 * 100}%"></i></div><ol class="todo">${steps.map(([t, ok]) => `<li>${t} ${ok ? '✅' : '⬜'}</li>`).join('')}</ol>`);
-  const stepper = `<ol class="steps">${[['Data Profil', filled], ['Menunggu Verifikasi Admin', verified], ['Kartu RFID Aktif', cards.length > 0]].map(([t, ok], i) => `<li class="${ok ? 'done' : ''}">${i + 1}. ${t}</li>`).join('')}</ol>`;
+  const check = card('Checklist Aktivasi Presensi', `<div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemax="3"><i style="width:${done / 3 * 100}%"></i></div><ol class="todo">${steps.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${t}</li>`).join('')}</ol>`);
+  const stepper = `<ol class="steps">${[['Data Profil', filled], [verified ? 'Terverifikasi Admin' : 'Menunggu Verifikasi Admin', verified], ['Kartu RFID Aktif', cards.length > 0]].map(([t, ok], i) => `<li class="${ok ? 'done' : ''}">${i + 1}. ${t}</li>`).join('')}</ol>`;
   const roleField = admin ? '' : verified ? `<p>Role: ${esc(me.role)} (terkunci setelah terverifikasi)</p>` : field('role', 'Status Akademik / Role', me.role, '', [['mahasiswa', 'Mahasiswa'], ['dosen', 'Dosen']]);
   const ids = admin ? '' : `<label><span id="idLabel">${dsn ? 'NIDN / NIP' : 'NIM'}</span><input class="input" name="nim_nidn" value="${esc(me.nim_nidn)}" required></label>${field('prodi_id', 'Program Studi', me.prodi_id, '', prodiOpts())}<div id="kelasBox" ${dsn ? 'hidden' : ''}><label>Kelas<select class="input" name="kelas" ${dsn ? 'disabled' : ''}>${opts(kelasOpts, me.kelas)}</select></label></div>`;
   const form = card('Profil', `${stepper}<form id="profil">${field('nama', 'Nama lengkap', me.nama)}${roleField}${ids}<button class="btn">Simpan profil</button></form>`);
@@ -364,7 +371,7 @@ views.Anggota = () => {
   const chips = [['semua', 'Semua'], ['pending', 'Menunggu Verifikasi'], ['card', 'Sudah Punya Kartu'], ['nocard', 'Belum Ada Kartu']];
   const rows = D.anggota.map(a => {
     const n = nCards(a.id), ok = a.status_verifikasi === 'VERIFIED';
-    return `<tr data-role="${esc(a.role)}" data-flags="${ok ? '' : 'pending'} ${n ? 'card' : 'nocard'}" data-find="${esc(`${a.nama} ${a.nim_nidn || ''} ${a.email}`.toLowerCase())}"><td>${esc(a.nama)}<br><small>${esc(a.email)}</small></td><td class="mono">${esc(a.nim_nidn || '-')}</td><td>${esc(a.role)}</td><td>${n}</td><td>${ok ? '<span class="tag">Terverifikasi</span>' : '<span class="tag PENDING">Menunggu Verifikasi Admin</span>'}</td><td>${ok ? '' : btn('verify', 'Verifikasi', a.id)} ${btn('anggota', 'Edit Profil User', a.id, 'ghost')} ${a.id === me.id ? '' : btn('fake', 'Hapus Akun Palsu', a.id, 'danger')}</td></tr>`;
+    return `<tr data-role="${esc(a.role)}" data-flags="${ok ? '' : 'pending'} ${n ? 'card' : 'nocard'}" data-find="${esc(`${a.nama} ${a.nim_nidn || ''} ${a.email}`.toLowerCase())}"><td>${esc(a.nama)}<br><small>${esc(a.email)}</small></td><td class="mono">${esc(a.nim_nidn || '-')}</td><td>${esc(a.role)}</td><td>${n}</td><td>${ok ? '<span class="tag">Terverifikasi</span>' : '<span class="tag PENDING">Menunggu Verifikasi Admin</span>'}</td><td>${ok ? '' : btn('verify', 'Verifikasi', a.id)} ${btn('anggota', svg('M4 20h4L19 9l-4-4L4 16zM13 7l4 4') + '<span class="sr">Edit Profil User</span>', a.id, 'ghost icon')} ${a.id === me.id ? '' : btn('fake', svg('M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13') + '<span class="sr">Hapus Akun Palsu</span>', a.id, 'danger icon')}</td></tr>`;
   });
   return card('Anggota', `<div class="row">${chips.map(([v, t]) => btn('chip', t, v, 'chip' + (chip === v ? '' : ' ghost'))).join('')}</div><div class="row"><input id="search" class="input" placeholder="Cari nama, NIM, email"><select id="filter" class="input" aria-label="Filter Role">${opts([['', 'Semua Role'], ['mahasiswa', 'Mahasiswa'], ['dosen', 'Dosen'], ['admin', 'Admin']])}</select></div>` + table(['Nama', 'NIM/NIDN', 'Role', 'Kartu', 'Status Akses', 'Aksi'], rows));
 };
@@ -564,8 +571,9 @@ const lastRender = render;
 render = force => {
   lastRender(force);
   document.querySelectorAll('#drawer button, #bottom button').forEach(b => {
-    if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', svg(ICON[b.dataset.page] || 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9'));
+    if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', svg(ICON[b.dataset.page] || (b.dataset.act === 'more' ? 'M5 12h.01M12 12h.01M19 12h.01' : 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9')));
   });
+  if (page === 'Anggota') $('#main table')?.classList.add('people');
   if (page === 'Anggota' || page === 'Monitor Scan') {
     const col = page === 'Anggota' ? 0 : 1;
     document.querySelectorAll('#main tbody tr').forEach(tr => {
@@ -578,7 +586,12 @@ render = force => {
   if (prevPage !== page) { prevPage = page; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('[data-count]').forEach(countUp); }
 };
 
-const paintTheme = theme;
+actions.more = () => { $('#app').classList.add('open'); $('#burger').setAttribute('aria-expanded', true); };
+const setTheme = theme;
+const paintTheme = t => {
+  setTheme(t);
+  $('#theme').innerHTML = svg(t === 'dark' ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.500 17.500L5 19' : 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z');
+};
 theme = t => {
   if (!document.startViewTransition || !document.documentElement.dataset.theme) return paintTheme(t);
   document.startViewTransition(() => paintTheme(t));
