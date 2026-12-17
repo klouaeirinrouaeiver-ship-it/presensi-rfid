@@ -509,7 +509,7 @@ views['Monitor Scan'] = () => {
   const rows = list.filter(r => scanFilter === 'semua' || (scanFilter === 'ok' ? r.kind === 'ok' : r.kind !== 'ok'));
   const badge = r => r.kind === 'ok' ? '<span class="tag">BERHASIL</span>' : r.kind === 'spam' ? '<span class="tag spam">⚠️ SPAM / TAP BERULANG</span>' : `<span class="tag bad">DITOLAK / MASALAH</span>`;
   const warn = spam.length ? `<section class="card warn" role="alert"><strong>⚠️ Terdeteksi ${spam.length} tap berulang hari ini.</strong><p>UID: ${[...new Set(spam.map(r => r.uid_kartu))].map(esc).join(', ')}</p></section>` : '';
-  return warn + card('Monitor Scan langsung', `<div class="row">${[['semua', 'Semua Aktivitas'], ['masalah', 'Hanya Spam / Bermasalah'], ['ok', 'Hanya Berhasil']].map(([v, t]) => btn('scanf', t, v, 'chip' + (scanFilter === v ? '' : ' ghost'))).join('')}${btn('clean', 'Bersihkan Log Lama', '', 'danger')}</div>` + table(['Waktu', 'Nama', 'Role', 'UID', 'Mata kuliah', 'Mode', 'Diagnosis', 'Pesan'], rows.map(r => `<tr><td class="mono">${jam(r.waktu_scan)}<br><small>${esc(new Date(r.waktu_scan).toLocaleDateString('id-ID'))}</small></td><td>${esc(r.nama_terdeteksi || 'Kartu Tidak Dikenal')}</td><td>${esc(r.role_terdeteksi || '-')}</td><td class="mono">${esc(r.uid_kartu)}</td><td>${esc(r.matkul_nama || '-')}</td><td>${esc(r.mode_scan)}</td><td>${badge(r)}</td><td>${esc(r.kode_hasil)}<br><small>${esc(r.pesan_lcd)}</small></td></tr>`)));
+  return warn + card('Monitor Scan langsung', `<div class="row">${[['semua', 'Semua Aktivitas'], ['masalah', 'Hanya Spam / Bermasalah'], ['ok', 'Hanya Berhasil']].map(([v, t]) => btn('scanf', t, v, 'chip' + (scanFilter === v ? '' : ' ghost'))).join('')}${btn('demo', 'Pratinjau layar tap', '', 'ghost')}${btn('clean', 'Bersihkan Log Lama', '', 'danger')}</div>` + table(['Waktu', 'Nama', 'Role', 'UID', 'Mata kuliah', 'Mode', 'Diagnosis', 'Pesan'], rows.map(r => `<tr><td class="mono">${jam(r.waktu_scan)}<br><small>${esc(new Date(r.waktu_scan).toLocaleDateString('id-ID'))}</small></td><td>${esc(r.nama_terdeteksi || 'Kartu Tidak Dikenal')}</td><td>${esc(r.role_terdeteksi || '-')}</td><td class="mono">${esc(r.uid_kartu)}</td><td>${esc(r.matkul_nama || '-')}</td><td>${esc(r.mode_scan)}</td><td>${badge(r)}</td><td>${esc(r.kode_hasil)}<br><small>${esc(r.pesan_lcd)}</small></td></tr>`)));
 };
 actions.scanf = v => { scanFilter = v; render(); };
 actions.clean = async () => {
@@ -525,6 +525,7 @@ motion = () => {
   motion2();
   if (me.role === 'admin') db.channel('scan-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'log_scan_rfid' }, ({ new: row }) => {
     D.scan = [row, ...D.scan.filter(x => x.id !== row.id)].slice(0, 300);
+    showTap(row);
     if (page === 'Monitor Scan') render();
   }).subscribe();
   $('#main').addEventListener('change', e => {
@@ -570,6 +571,7 @@ let prevPage;
 const lastRender = render;
 render = force => {
   lastRender(force);
+  if (D.scan[0]) showTap(D.scan[0]);
   document.querySelectorAll('#drawer button, #bottom button').forEach(b => {
     if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', svg(ICON[b.dataset.page] || (b.dataset.act === 'more' ? 'M5 12h.01M12 12h.01M19 12h.01' : 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9')));
   });
@@ -588,6 +590,24 @@ render = force => {
 
 actions.more = () => { $('#app').classList.add('open'); $('#burger').setAttribute('aria-expanded', true); };
 const setTheme = theme;
+// ---------- Momen tap langsung ----------
+let tapId, tapTimer;
+const closeTap = () => { clearTimeout(tapTimer); $('#tap')?.remove(); };
+function showTap(r, demo) {
+  if (!demo && (role !== 'admin' || r.id === tapId || Date.now() - Date.parse(r.waktu_scan) > 15000)) return;
+  tapId = r.id;
+  closeTap();
+  const kind = demo ? 'ok' : diagnose().find(x => x.id === r.id)?.kind || (r.berhasil ? 'ok' : 'bad');
+  const name = r.nama_terdeteksi || 'Kartu Tidak Dikenal';
+  const el = Object.assign(document.createElement('div'), { id: 'tap', className: kind, onclick: closeTap });
+  el.setAttribute('role', 'alert');
+  el.innerHTML = `<span class="orb">${esc(name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span><h1>${esc(name)}</h1><strong>${kind === 'spam' ? 'TAP BERULANG' : esc(String(r.kode_hasil).replace(/_/g, ' '))}</strong><time>${jam(r.waktu_scan)}</time><p>${esc([r.matkul_nama, r.pesan_lcd].filter(Boolean).join(' · '))}</p><p><small>${demo ? 'Contoh tampilan, tidak disimpan. ' : ''}Ketuk untuk menutup</small></p>`;
+  document.body.append(el);
+  tapTimer = setTimeout(closeTap, 4500);
+}
+actions.demo = () => showTap({ id: 'demo', nama_terdeteksi: 'Mahasiswa Contoh', kode_hasil: 'TEPAT_WAKTU', waktu_scan: new Date().toISOString(), matkul_nama: 'Mikroprosesor', pesan_lcd: 'Presensi masuk tercatat' }, true);
+addEventListener('keydown', e => e.key === 'Escape' && closeTap());
+
 const paintTheme = t => {
   setTheme(t);
   $('#theme').innerHTML = svg(t === 'dark' ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.500 17.500L5 19' : 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z');
