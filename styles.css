@@ -167,3 +167,8 @@ body::after{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
 .track figure{position:relative;margin:0 12px 0 0;width:220px;height:132px;border-radius:14px;overflow:hidden;background:var(--grad)}.track img{width:100%;height:100%;object-fit:cover}.track figcaption{position:absolute;inset:auto 0 0;padding:20px 12px 8px;color:#fff;font-weight:800;font-size:.75rem;background:linear-gradient(transparent,rgba(3,20,11,.9))}
 @keyframes slide{to{transform:translateX(-50%)}}
 @media(min-width:768px){.extra{grid-template-columns:1fr 1fr}}
+/* hasil uji: ticker tetap terbaca tanpa animasi, pilihan anggota tidak meluber di HP */
+@media(prefers-reduced-motion:reduce){.ticker{overflow-x:auto}.ticker div{padding-left:12px}.track{flex-wrap:wrap;width:auto;gap:12px 0;justify-content:center}}
+.grid2>*{min-width:0}select.input{min-width:0;text-overflow:ellipsis}
+/* kartu belum bertuan: bertumpuk di semua ukuran agar tombol tidak terpotong */
+@media screen{.grid2 .scroll table,.grid2 .scroll tbody,.grid2 .scroll tr,.grid2 .scroll td{display:block;width:100%}.grid2 .scroll thead{display:none}.grid2 .scroll table{white-space:normal}.grid2 .scroll tr{border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin-top:12px}.grid2 .scroll td{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:0;padding:6px 0}.grid2 .scroll td::before{content:attr(data-label);font-size:.75rem;font-weight:600;color:var(--mute)}}
