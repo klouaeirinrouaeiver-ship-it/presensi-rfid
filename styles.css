@@ -143,3 +143,27 @@ main>.grid2:last-child:has(.scene){flex-grow:0}
 .kv{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0;padding-bottom:0}.kv>span:first-child{color:var(--mute)}
 @media(min-width:768px){.bento>.card:has(>.kv){display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));column-gap:24px}.bento>.card:has(>.kv)>h2{grid-column:1/-1}.bento .kv{flex-direction:column;align-items:flex-start;border:0;padding:0}}
 @media(max-width:480px){.top .brand{display:none!important}.top #preview{margin-left:auto}}
+/* logo tidak gepeng */
+img[src*="logo-polnes"]{object-fit:contain!important;aspect-ratio:1}
+/* jarak baris ringkasan */
+.bento .kv{gap:8px 16px}
+/* latar hidup: hanya transform, ringan */
+body::after{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(28% 28% at 25% 30%,rgba(52,163,107,.22),transparent 70%),radial-gradient(24% 24% at 75% 65%,rgba(45,190,170,.16),transparent 70%),radial-gradient(18% 18% at 70% 20%,rgba(214,180,80,.12),transparent 70%);animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate(8%,-6%) scale(1.12)}}
+.radar::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 46%,rgba(140,255,190,.12) 50%,transparent 54%);animation:sweep 6s linear infinite}
+@keyframes sweep{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+.card>h2::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:2px;background:var(--mint);animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3;transform:scale(.7)}}
+.btn{position:relative;overflow:hidden}.btn:not(.ghost)::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%)}.btn:hover::after{transform:translateX(120%);transition:transform .6s}
+/* teks berjalan */
+.ticker{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#072717,#125432,#072717);color:#dff5e8;font:500 .8rem/36px 'JetBrains Mono',monospace}
+.ticker div{display:inline-block;padding-left:100%;animation:run var(--t,20s) linear infinite}.ticker:hover div{animation-play-state:paused}.ticker span{margin-right:56px}.ticker span::before{content:"◆ ";color:#7ee0a5}
+@keyframes run{to{transform:translateX(-100%)}}
+/* isi tambahan */
+.extra{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.extra>.wide{grid-column:1/-1}.extra>*{min-width:0}
+.hours{display:flex;align-items:flex-end;gap:4px;height:120px}.hours i{flex:1;min-height:4px;border-radius:6px 6px 0 0;background:linear-gradient(#5be0a0,#146C43);transform-origin:bottom;animation:grow .9s var(--ease) both}@keyframes grow{from{transform:scaleY(0)}}
+.donut{width:120px;height:120px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,transparent 55%,#000 56%);mask:radial-gradient(circle,transparent 55%,#000 56%);animation:spin 1s var(--ease)}@keyframes spin{from{transform:rotate(-180deg) scale(.6);opacity:0}}
+.gallery{overflow:hidden;padding:16px 0}.gallery h2{padding:0 16px}.track{display:flex;width:max-content;animation:slide 40s linear infinite}.gallery:hover .track{animation-play-state:paused}
+.track figure{position:relative;margin:0 12px 0 0;width:220px;height:132px;border-radius:14px;overflow:hidden;background:var(--grad)}.track img{width:100%;height:100%;object-fit:cover}.track figcaption{position:absolute;inset:auto 0 0;padding:20px 12px 8px;color:#fff;font-weight:800;font-size:.75rem;background:linear-gradient(transparent,rgba(3,20,11,.9))}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media(min-width:768px){.extra{grid-template-columns:1fr 1fr}}

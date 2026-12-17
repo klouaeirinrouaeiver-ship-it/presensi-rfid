@@ -526,6 +526,7 @@ motion = () => {
   if (me.role === 'admin') db.channel('scan-live').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'log_scan_rfid' }, ({ new: row }) => {
     D.scan = [row, ...D.scan.filter(x => x.id !== row.id)].slice(0, 300);
     showTap(row);
+    ticker();
     if (page === 'Monitor Scan') render();
   }).subscribe();
   $('#main').addEventListener('change', e => {
@@ -622,6 +623,8 @@ theme = t => {
 const lastMotion = motion;
 motion = () => {
   lastMotion();
+  if (!$('.ticker')) $('.top').insertAdjacentHTML('afterend', '<div class="ticker"><div></div></div>');
+  ticker();
   $('.top').append($('#theme'));
   $('#burger').innerHTML = svg('M4 7h16M4 12h16M4 17h10');
   $('#find').innerHTML = svg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4');
@@ -656,6 +659,45 @@ const mine = () => {
 };
 const dashBase = views.Dashboard;
 views.Dashboard = () => dashBase().replace(/<section class="card agenda">[\s\S]*?<\/section>/, a => a + mine());
+
+// ---------- Teks berjalan & isi Dashboard ----------
+const onToday = r => new Date(r.waktu_scan).toLocaleDateString('en-CA') === today();
+function ticker() {
+  const box = $('.ticker div');
+  if (!box) return;
+  // Jam scan hanya tersedia bagi Admin; Role lain melihat status dari rekap yang boleh mereka baca.
+  const items = role === 'admin'
+    ? D.scan.filter(onToday).slice(0, 12).map(r => `${r.nama_terdeteksi || 'Kartu tidak dikenal'} telah scanning pada pukul ${jam(r.waktu_scan)}${r.berhasil ? '' : ' (ditolak)'}`)
+    : D.ringkas.filter(r => r.tanggal === today()).slice(-12).reverse().map(r => `${r.nama} tercatat ${String(r.status).replace(/_/g, ' ')} di ${r.nama_matkul}`);
+  const list = items.length ? items : ['Menunggu scan pertama hari ini', 'POLNES SmartAttend siap menerima kartu'];
+  const html = list.map(t => `<span>${esc(t)}</span>`).join('');
+  if (box.dataset.html !== html) box.style.setProperty('--t', Math.max(18, list.join('').length / 6) + 's');
+  setHTML(box, html);
+}
+function extras() {
+  const seg = [['Hadir', ['HADIR_AWAL', 'TEPAT_WAKTU'], '#34a36b'], ['Terlambat', ['TERLAMBAT'], '#e0a526'], ['Tidak hadir', ['IZIN', 'SAKIT', 'ALPHA'], '#d6493e']];
+  const rows = role === 'mahasiswa' ? D.ringkas.filter(r => r.anggota_id === me.id) : D.ringkas;
+  const n = seg.map(s => rows.filter(r => s[1].includes(r.status)).length), total = n.reduce((a, b) => a + b, 0);
+  let at0 = 0;
+  const cone = total ? n.map((v, i) => `${seg[i][2]} ${at0}% ${at0 += v / total * 100}%`).join(',') : 'var(--line) 0 100%';
+  const donut = card('Sebaran kehadiran', `<div class="row"><div class="donut" style="background:conic-gradient(${cone})" aria-hidden="true"></div><div>${seg.map((s, i) => `<p><b style="color:${s[2]}">●</b> ${s[0]}: <strong>${n[i]}</strong></p>`).join('')}<p>Hari ini dan kemarin</p></div></div>`);
+  let second;
+  if (role === 'admin') {
+    const hrs = Array.from({ length: 15 }, (_, i) => D.scan.filter(r => onToday(r) && new Date(r.waktu_scan).getHours() === i + 6).length), max = Math.max(1, ...hrs);
+    second = card('Tap per jam hari ini', `<div class="hours">${hrs.map((v, i) => `<i style="height:${v / max * 100}%;animation-delay:${i * 40}ms" title="${i + 6}.00: ${v} tap"></i>`).join('')}</div><p class="mono">06.00 sampai 20.00</p>`);
+  } else second = card('Aturan tap', '<p>Tap masuk dibuka 30 menit sebelum kuliah.</p><p>Tap pulang setelah minimal 30 menit di kelas.</p><p>Tempelkan kartu cukup satu kali.</p>');
+  const shots = IMG.map(x => `<figure><img src="/${x}.jpg" alt="" loading="lazy"><figcaption>${x.replace(/_/g, ' ').toUpperCase()}</figcaption></figure>`).join('');
+  return donut + second + `<section class="card gallery wide"><h2>Mata kuliah di kampus</h2><div class="track">${shots}${shots}</div></section>`;
+}
+const extraRender = render;
+render = force => {
+  extraRender(force);
+  ticker();
+  let box = $('#main > .extra');
+  if (page !== 'Dashboard') return box?.remove();
+  if (!box) { box = Object.assign(document.createElement('div'), { className: 'extra' }); $('#main').append(box); }
+  setHTML(box, extras());
+};
 
 (async () => {
   let saved;
