@@ -393,7 +393,7 @@ views['Registrasi RFID'] = () => {
   const scan = s.mode_scan && s.mode_scan !== 'PRESENSI' ? `<section class="card scan"><span class="wave"></span><div><h2>Pemindai menunggu tap</h2><p>${s.mode_scan === 'REGISTER_TARGET' ? `Kartu berikutnya ditautkan ke ${esc(find('anggota', s.target_anggota_id)?.nama)}.` : 'Kartu berikutnya masuk ke daftar belum bertuan.'}</p></div>${btn('mode', 'Batalkan & Kembalikan ke Mode Presensi', 'PRESENSI', 'danger')}</section>` : '';
   const one = card('Cara 1: pilih anggota lalu tap', `<div class="row">${picker('target', people(), 'Anggota')}${btn('mode', 'Aktifkan scan', 'REGISTER_TARGET')}</div><p>Maksimal 3 kartu per anggota.</p>`);
   const two = card('Cara 2: tap dulu lalu tautkan', `<div class="row">${btn('mode', 'Aktifkan scan bebas', 'REGISTER_BEBAS')}</div>` + table(['UID', 'Pemilik', 'Aksi'], free.map(k => `<tr><td class="mono">${esc(k.uid_kartu)}</td><td>${picker('own-' + k.id, people(), 'Pemilik')}</td><td>${btn('pair', 'Tautkan', k.id)} ${btn('del', 'Hapus UID', 'kartu_rfid:' + k.id, 'danger')}</td></tr>`)));
-  return scan + `<div class="grid2" style="align-items:start">${one}${two}</div>`;
+  return scan + `<div class="grid2">${one}${two}</div>`;
 };
 actions.mode = async (mode, target) => {
   const id = mode === 'REGISTER_TARGET' ? target || $('#target')?.value : null;
@@ -571,6 +571,8 @@ let prevPage;
 const lastRender = render;
 render = force => {
   lastRender(force);
+  const bento = $('#main > .bento');
+  if (bento && !bento.dataset.split) { bento.dataset.split = '1'; $('#main').append(bento.lastElementChild); }
   if (D.scan[0]) showTap(D.scan[0]);
   document.querySelectorAll('#drawer button, #bottom button').forEach(b => {
     if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', svg(ICON[b.dataset.page] || (b.dataset.act === 'more' ? 'M5 12h.01M12 12h.01M19 12h.01' : 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9')));
@@ -620,6 +622,7 @@ theme = t => {
 const lastMotion = motion;
 motion = () => {
   lastMotion();
+  $('.top').append($('#theme'));
   $('#burger').innerHTML = svg('M4 7h16M4 12h16M4 17h10');
   $('#find').innerHTML = svg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4');
   $('#focus').innerHTML = svg('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');

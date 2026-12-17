@@ -128,3 +128,15 @@ main{padding:16px 12px calc(104px + env(safe-area-inset-bottom))}.card{padding:1
 .bottom button{flex:1;display:grid;justify-items:center;gap:2px;border:0;background:none;color:var(--mute);border-radius:18px;padding:8px 2px;font:800 .7rem 'Plus Jakarta Sans',sans-serif}.bottom button.on{background:var(--g);color:#fff}#toasts{bottom:96px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{:root,:root[data-theme=dark]{--ink:#000;--card:#fff;--line:#bbb;--mute:#333;--soft:#fff;color-scheme:light}body{background:#fff}body::before,.top,.bottom,#theme,#toasts,#tap,.drawer,.backdrop,.btn,.noprint,#log th:last-child,#log td:last-child{display:none!important}main{max-width:none;padding:0}.card{box-shadow:none;border:0;padding:8px}.scroll{overflow:visible}table{white-space:normal;font-size:9pt}.reveal *{animation:none!important}}
+/* Perbaikan dari foto */
+.top{padding-right:12px}.top #theme{position:static;margin:0;flex:none}
+td .btn{vertical-align:middle;margin-right:6px}
+@media screen and (min-width:768px){.people td:first-child .ava{float:left;width:36px;height:36px;margin:2px 12px 0 0}}
+/* halaman pendek mengisi tinggi layar */
+#app{min-height:100dvh;display:flex;flex-direction:column}
+main{width:100%;flex:1;display:flex;flex-direction:column}
+main>*{flex:none}main>:last-child{flex:1 0 auto}
+main>.card:last-child{display:flex;flex-direction:column}main>.card:last-child>.empty{flex:1;align-content:center}
+.grid2>div{grid-template-rows:auto 1fr}
+.grid2>.card{display:flex;flex-direction:column}.grid2>.card>.empty{flex:1;align-content:center}
+main>.grid2:last-child:has(.scene){flex-grow:0}
