@@ -140,3 +140,6 @@ main>.card:last-child{display:flex;flex-direction:column}main>.card:last-child>.
 .grid2>.card{display:flex;flex-direction:column}.grid2>.card>.empty{flex:1;align-content:center}
 main>.grid2:last-child:has(.scene){flex-grow:0}
 .login{justify-items:center;align-content:center;padding:16px}.login-card{justify-items:stretch}.login-card>*{margin-inline:auto}.login-card .btn{width:100%}.login-card h1,.login-card p{text-wrap:balance}
+.kv{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0;padding-bottom:0}.kv>span:first-child{color:var(--mute)}
+@media(min-width:768px){.bento>.card:has(>.kv){display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));column-gap:24px}.bento>.card:has(>.kv)>h2{grid-column:1/-1}.bento .kv{flex-direction:column;align-items:flex-start;border:0;padding:0}}
+@media(max-width:480px){.top .brand{display:none!important}.top #preview{margin-left:auto}}

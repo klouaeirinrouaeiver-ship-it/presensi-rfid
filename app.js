@@ -635,6 +635,28 @@ motion = () => {
   });
 };
 
+// ---------- Ringkasan khusus tiap Role ----------
+const mine = () => {
+  const now = new Date(), dow = now.getDay() || 7;
+  const list = myCourses().filter(m => m.hari === dow);
+  const row = (k, v) => `<div class="kv"><span>${k}</span>${v}</div>`;
+  if (role === 'mahasiswa') return card('Kehadiran saya hari ini', list.map(m => {
+    const r = D.ringkas.find(x => x.anggota_id === me.id && x.matkul_id === m.id && x.tanggal === today());
+    return row(esc(m.nama_matkul), r ? tag(r.status) : `<span class="tag PENDING">${now < at(now, m.jam_selesai) ? 'Belum tap' : 'Belum tercatat'}</span>`);
+  }).join('') || '<p>Tidak ada kuliah hari ini. Selamat beristirahat.</p>');
+  if (role === 'dosen') return card('Kelas saya hari ini', list.map(m => {
+    const r = D.ringkas.filter(x => x.matkul_id === m.id && x.tanggal === today() && x.role === 'mahasiswa');
+    return row(`${esc(m.nama_matkul)} ${esc(m.kelas)}`, `<strong>${r.filter(x => ['HADIR_AWAL', 'TEPAT_WAKTU', 'TERLAMBAT'].includes(x.status)).length} hadir dari ${r.length} tercatat</strong>`);
+  }).join('') || '<p>Tidak ada jadwal mengajar hari ini.</p>');
+  const last = D.scan[0], scans = D.scan.filter(r => new Date(r.waktu_scan).toLocaleDateString('en-CA') === today());
+  return card('Kesehatan sistem', row('Mode alat', `<span class="tag ${D.set?.mode_scan === 'PRESENSI' ? '' : 'PENDING'}">${esc(D.set?.mode_scan || '-')}</span>`)
+    + row('Tap terakhir diterima', `<strong>${last ? esc(new Date(last.waktu_scan).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })) : 'Belum ada'}</strong>`)
+    + row('Tap ditolak hari ini', `<strong>${scans.filter(r => !r.berhasil).length} dari ${scans.length}</strong>`)
+    + row('Anggota belum punya kartu', `<strong>${D.anggota.filter(a => !nCards(a.id)).length}</strong>`));
+};
+const dashBase = views.Dashboard;
+views.Dashboard = () => dashBase().replace(/<section class="card agenda">[\s\S]*?<\/section>/, a => a + mine());
+
 (async () => {
   let saved;
   try { saved = localStorage.getItem('theme'); } catch {}
