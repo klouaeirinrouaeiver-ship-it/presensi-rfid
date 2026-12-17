@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
 <title>POLNES SmartAttend</title>
 <link rel="icon" href="/logo-polnes.png">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>if(window.tailwind)tailwind.config={corePlugins:{preflight:false}}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="/styles.css?v=9">
+<link rel="stylesheet" href="/styles.css?v=11">
 </head>
 <body>
 <button id="theme" class="btn ghost" aria-label="Ganti mode terang atau gelap">◐</button>
@@ -19,6 +20,11 @@
     <img src="/logo-polnes.png" alt="Logo Polnes" class="logo big">
     <h1>POLNES SmartAttend</h1>
     <p>Sistem Kehadiran Terpadu, Politeknik Negeri Samarinda</p>
+    <div class="login-emo">
+      <button type="button" class="emo" aria-label="Halo!" data-tip="Halo! Masuk pakai akun Google ya"><span aria-hidden="true">👋</span></button>
+      <button type="button" class="emo" aria-label="Tap kartu" data-tip="Tap kartu, presensi langsung tercatat"><span aria-hidden="true">💳</span></button>
+      <button type="button" class="emo" aria-label="Rekap" data-tip="Rekap hadirmu bisa dicek kapan saja"><span aria-hidden="true">📊</span></button>
+    </div>
     <button id="google" class="btn">Masuk dengan Google</button>
   </div>
 </section>
@@ -29,7 +35,7 @@
     <img src="/logo-polnes.png" alt="" class="logo">
     <strong class="brand">POLNES SmartAttend</strong>
     <nav id="nav" class="nav"></nav>
-    <select id="preview" class="input" aria-label="Mode Pratinjau Role" hidden>
+    <select id="preview" class="input" aria-label="Lihat sebagai peran" hidden>
       <option value="admin">Admin</option><option value="dosen">Dosen</option><option value="mahasiswa">Mahasiswa</option>
     </select>
     <button id="find" class="btn ghost" aria-label="Pencarian cepat (Ctrl + K)">🔍</button>
@@ -45,6 +51,6 @@
 <dialog id="modal" class="card"></dialog>
 <dialog id="palette" class="card" aria-label="Pencarian cepat"><input id="pq" class="input" placeholder="Cari menu, nama, NIM/NIDN, email, atau UID" autocomplete="off"><div id="pl" role="listbox"></div></dialog>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script src="/app.js?v=9"></script>
+<script src="/app.js?v=11"></script>
 </body>
 </html>
